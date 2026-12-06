@@ -59,6 +59,11 @@ then run `release/win-unpacked/Vaultkin.exe` and check:
 
 ## Store submission notes
 
+The extension is not shipped yet: turn on `FEATURES.browserExtension` in
+`src/features.ts`, start the bridge server by default in `src/electron/main.ts`,
+and add the store zips back to the `release-extras` job before submitting.
+Until then, build the zips locally with `pnpm build:extension:release`.
+
 - **Chrome Web Store / Edge Add-ons.** Upload
   `Vaultkin-extension-chrome-<tag>.zip`.
   - Permissions to justify: `<all_urls>` (autofill on any site),
