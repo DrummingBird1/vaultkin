@@ -2,7 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] — 2026-12-06
+
+Builds are not code-signed: Windows SmartScreen and macOS Gatekeeper warn.
+
 ### Changed
+- The browser extension is hidden until it is published in a browser store: Settings no longer shows it, and the desktop app does not start the extension bridge (`SV_BROWSER_EXTENSION=1` turns it on for development). The code stays in the repo.
 - Electron 45 (from 43). The secret clipboard uses Electron's new asynchronous clipboard API.
 - i18next 27, jsdom 31, vite-plugin-pwa 2, React 19.3 and other minor updates. GitHub Actions: checkout 7, upload-artifact 7, download-artifact 8, codecov 7, action-gh-release 3.
 

@@ -218,6 +218,8 @@ A second password you set up. If someone forces you to open the vault, you type 
 
 ## Browser extension
 
+> **Not available yet.** The extension is not in a browser store yet, so the app hides its settings and does not accept extension connections. The steps below are for development builds started with `SV_BROWSER_EXTENSION=1` and with the Settings section turned on in `src/features.ts`.
+
 ### Install (development)
 1. Run `pnpm build:extension`.
 2. Open `chrome://extensions/` and turn on **Developer mode**.
