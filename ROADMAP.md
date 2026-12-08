@@ -35,6 +35,10 @@ change of plan. Last update: 2026-11-24.
 - **Manual checks on real hardware:** pairing the extension in Chrome with
   the installed app, Windows Hello unlock, WebDAV sync with a real server,
   installing and updating, Recovery Kit restore and QR scanning.
+- **Windows code signing (SignPath Foundation, free for open source):** the
+  policy page is ready ([CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
+  The owner turns on MFA for GitHub, applies at signpath.org, and after
+  acceptance the CI signing step is added and the attribution line uncommented.
 
 ## Next (toward 1.0.0)
 
@@ -55,9 +59,6 @@ change of plan. Last update: 2026-11-24.
 
 ## Dropped
 
-- Windows code signing through SignPath: not a 1.0 requirement. Windows builds
-  stay unsigned and SmartScreen warns
-  (see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 - Mobile apps and a hosted server: out of scope by design (desktop app plus
   extension, zero-knowledge, no server).
 - Remote favicons: removed because they leaked the vault's site list

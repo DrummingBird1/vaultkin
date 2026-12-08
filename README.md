@@ -2,6 +2,8 @@
 
 A zero-knowledge password manager and 2FA authenticator built with React, TypeScript, Vite, and Electron. Cross-platform (Web / macOS / Windows / Linux), with a companion browser extension for autofill in development (not shipped in releases yet).
 
+> Built with the help of AI coding tools; every change is reviewed and tested by the maintainer.
+
 ## Highlights
 
 - **Zero-knowledge** — master password never leaves the device. Vault is encrypted with AES-256-GCM (Encrypt-then-MAC, HMAC-SHA256). Keys are derived with **Argon2id (64 MiB, t=3, p=1)** via WASM; vaults created by the earlier PBKDF2-SHA256 build still open (the KDF is chosen from the vault header). See [security notes](docs/README.security.md).
@@ -110,6 +112,10 @@ pnpm run test:coverage            # with coverage thresholds (80/80/75/80)
 pnpm run test:e2e                 # Playwright in headless Chrome
 pnpm run test:e2e:headed          # with visible browser
 ```
+
+## Code signing policy
+
+Release builds are not code-signed yet. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for how releases are built, signed and verified.
 
 ## Browser Extension
 
