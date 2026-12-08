@@ -30,8 +30,7 @@ Autofill logins, one-time codes and passkeys from your Vaultkin desktop app.
 > - Logins are held in memory only while the app is unlocked, and are wiped
 >   after 5 minutes of inactivity or when the app locks.
 >
-> Built with the help of AI coding tools; every change is reviewed and tested
-> by the maintainer.
+> Built with the help of AI and reviewed by the developer.
 >
 > Requires the Vaultkin desktop app (Windows, macOS, Linux), free and open
 > source under GPL-3.0: https://github.com/DrummingBird1/vaultkin
