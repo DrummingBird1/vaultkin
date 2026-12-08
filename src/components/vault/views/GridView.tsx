@@ -7,7 +7,8 @@ import type { EntryViewProps } from "./types";
 
 const MIN_COLUMN_PX = 220;
 const GAP_PX = 12;
-const ROW_HEIGHT_PX = 132;
+/** First guess only: each rendered row is measured, since cards differ in height. */
+const ROW_HEIGHT_PX = 136;
 
 /**
  * Virtualized card grid. Column count follows the container width via a
@@ -51,6 +52,8 @@ export function GridView({ entries, selectedId, query, onSelect, onFavorite }: E
           return (
             <div
               key={row.key}
+              data-index={row.index}
+              ref={virtualizer.measureElement}
               className="absolute top-0 start-0 w-full grid"
               style={{
                 transform: `translateY(${row.start}px)`,
