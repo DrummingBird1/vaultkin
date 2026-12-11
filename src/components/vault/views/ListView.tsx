@@ -5,7 +5,8 @@ import { EntryRow } from "../EntryRow";
 import { useDragReorder } from "../../../hooks/useDragReorder";
 import type { EntryViewProps } from "./types";
 
-const ROW_HEIGHT_PX = 60;
+/** First guess only: each rendered row is measured, so it follows the font and zoom. */
+const ROW_HEIGHT_PX = 66;
 
 /** Virtualized list with drag-to-reorder (disabled while a search is active). */
 export function ListView({
@@ -42,6 +43,8 @@ export function ListView({
           return (
             <div
               key={row.key}
+              data-index={row.index}
+              ref={virtualizer.measureElement}
               role="listitem"
               draggable={!query}
               onDragStart={drag.onDragStart(entry.id)}
