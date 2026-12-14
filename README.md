@@ -129,4 +129,4 @@ No accounts, no telemetry, no servers of our own. See [PRIVACY.md](PRIVACY.md) f
 
 GPL-3.0-only. See [LICENSE](LICENSE).
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
