@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Browser extension: a "More from Solvaris" link at the bottom of the popup (English and Hebrew).
+
 ### Fixed
 - Entry cards no longer overlap in grid view (cards with the 2FA badge were drawn under the next row), and list rows no longer overlap by a couple of pixels.
 
