@@ -35,6 +35,8 @@
     el.title = t(el.dataset.i18nTitle);
   for (const el of document.querySelectorAll("[data-i18n-aria]"))
     el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  if (chrome.i18n.getUILanguage().startsWith("he"))
+    $("siteLink").href = "https://solvaris-website.vercel.app/he/projects/vaultkin/";
 
   // state → [message key, action key or null]
   const MESSAGES = {

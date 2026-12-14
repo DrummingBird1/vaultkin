@@ -165,3 +165,22 @@ body {
 .sv-site {
   margin: 8px 12px 0;
 }
+
+.sv-footer {
+  padding: 8px 12px 10px;
+  border-top: 1px solid #26262f;
+  text-align: center;
+  font-size: 11.5px;
+}
+.sv-footer a {
+  color: #9a9aa8;
+  text-decoration: none;
+}
+.sv-footer a:hover {
+  color: #f2f2f5;
+  text-decoration: underline;
+}
+.sv-footer a:focus-visible {
+  outline: 2px solid #8b8ef7;
+  outline-offset: 2px;
+}
