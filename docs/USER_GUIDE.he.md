@@ -216,6 +216,8 @@ pnpm electron:dist:linux    # AppImage / deb / rpm
 
 ## Browser Extension
 
+> **עדיין לא זמין.** התוסף עוד לא נמצא בחנות תוספים, ולכן האפליקציה מסתירה את ההגדרות שלו ולא מקבלת חיבורים ממנו. השלבים כאן מיועדים לגרסת פיתוח שהופעלה עם `SV_BROWSER_EXTENSION=1` ושבה אזור ההגדרות הופעל ב־`src/features.ts`.
+
 ### התקנה (פיתוח)
 1. הרץ `pnpm build:extension`.
 2. פתח `chrome://extensions/` והפעל **Developer mode**.
