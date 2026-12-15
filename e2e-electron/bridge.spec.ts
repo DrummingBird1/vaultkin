@@ -115,6 +115,7 @@ test.beforeAll(async () => {
       VITE_DEV_SERVER_URL: "http://localhost:5173",
       SV_NO_DEVTOOLS: "1",
       SV_BRIDGE_SOCKET: SOCKET,
+      SV_BROWSER_EXTENSION: "1",
     },
   });
   win = await app.firstWindow();

@@ -1,6 +1,8 @@
 # 🔐 Vaultkin
 
-A zero-knowledge password manager and 2FA authenticator built with React, TypeScript, Vite, and Electron. Cross-platform (Web / macOS / Windows / Linux), with an optional companion Chrome extension for autofill.
+A zero-knowledge password manager and 2FA authenticator built with React, TypeScript, Vite, and Electron. Cross-platform (Web / macOS / Windows / Linux), with a companion browser extension for autofill in development (not shipped in releases yet).
+
+> Built with the help of AI and reviewed by the developer.
 
 ## Highlights
 
@@ -9,7 +11,7 @@ A zero-knowledge password manager and 2FA authenticator built with React, TypeSc
 - **Password Health dashboard** — surfaces weak / old / reused / pwned passwords with a 0-100 score.
 - **Have I Been Pwned check** — k-anonymity breach detection (only 5 hex chars of the hash leave the device).
 - **Duress password** — secondary password that wipes the local vault and shows an empty decoy.
-- **Browser extension** — companion Chrome MV3 extension for autofill on web pages.
+- **Browser extension** (in development, not in releases yet) — companion MV3 extension for autofill on web pages.
 - **QR backup** — export the encrypted vault as a series of QR codes for offline transfer.
 - **Secure notes**, **custom field templates** (Credit Card, SSH, API, Wi-Fi, Passport, Bank, License, Crypto), **drag & drop reorder** (list view), **keyboard shortcuts**, **per-entry version history** (in-memory).
 - **Multi-format import** — Bitwarden, 1Password, LastPass, KeePass, generic CSV.
@@ -111,6 +113,10 @@ pnpm run test:e2e                 # Playwright in headless Chrome
 pnpm run test:e2e:headed          # with visible browser
 ```
 
+## Code signing policy
+
+Release builds are not code-signed yet. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for how releases are built, signed and verified.
+
 ## Browser Extension
 
 See [`extension/README.md`](./extension/README.md) for development install (Chrome, Edge, Brave and Firefox). Store packages come from `pnpm build:extension:release`; see [docs/RELEASE.md](docs/RELEASE.md).
@@ -122,3 +128,5 @@ No accounts, no telemetry, no servers of our own. See [PRIVACY.md](PRIVACY.md) f
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE).
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

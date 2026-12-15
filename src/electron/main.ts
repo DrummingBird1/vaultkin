@@ -407,15 +407,18 @@ function startApp(): void {
     if (!isDev) handleAppProtocol(path.join(__dirname, "../renderer"));
     wireSystemLock();
     createWindow();
-    try {
-      bridge = startBridgeServer(bridgeSocketPath(), {
-        onFrame: (connId, origin, msg) =>
-          mainWindow?.webContents.send("sv-bridge-frame", { connId, origin, msg }),
-        onClose: (connId) => mainWindow?.webContents.send("sv-bridge-closed", { connId }),
-      });
-    } catch (err) {
-      mainLog.warn("bridge server failed to start", { message: (err as Error).message });
-    }
+    // The browser extension is not published yet (src/features.ts), so the
+    // bridge server runs only when asked for (E2E, extension development).
+    if (process.env.SV_BROWSER_EXTENSION === "1")
+      try {
+        bridge = startBridgeServer(bridgeSocketPath(), {
+          onFrame: (connId, origin, msg) =>
+            mainWindow?.webContents.send("sv-bridge-frame", { connId, origin, msg }),
+          onClose: (connId) => mainWindow?.webContents.send("sv-bridge-closed", { connId }),
+        });
+      } catch (err) {
+        mainLog.warn("bridge server failed to start", { message: (err as Error).message });
+      }
     const ok = globalShortcut.register(QUICK_ACCESS_ACCELERATOR, quickAccess);
     mainLog.info("quick access hotkey", { accelerator: QUICK_ACCESS_ACCELERATOR, registered: ok });
   });
