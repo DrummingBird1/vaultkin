@@ -50,4 +50,27 @@ describe("ClipboardService (desktop)", () => {
     await vi.advanceTimersByTimeAsync(30_000);
     expect(clearSecret).toHaveBeenCalledOnce();
   });
+
+  it("reports a refused copy, and still asks for a clear in case it landed", async () => {
+    const writeSecret = vi.fn(async () => ({ ok: false, excluded: false }));
+    const clearSecret = vi.fn(async () => false);
+    (window as { electron?: unknown }).electron = { clipboard: { writeSecret, clearSecret } };
+    expect(await ClipboardService.copy("s3cret")).toBe(false);
+    expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+    expect(ClipboardService.failureMessage()).toMatch(/could not copy safely/i);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(clearSecret).toHaveBeenCalledOnce();
+  });
+
+  it("a refused copy does not delay the clear of an earlier one", async () => {
+    const writeSecret = vi.fn(async () => ({ ok: true, excluded: true }));
+    const clearSecret = vi.fn(async () => true);
+    (window as { electron?: unknown }).electron = { clipboard: { writeSecret, clearSecret } };
+    await ClipboardService.copy("first");
+    await vi.advanceTimersByTimeAsync(20_000);
+    writeSecret.mockResolvedValueOnce({ ok: false, excluded: false });
+    await ClipboardService.copy("second");
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(clearSecret).toHaveBeenCalledOnce();
+  });
 });

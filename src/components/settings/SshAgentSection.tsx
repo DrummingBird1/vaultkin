@@ -5,11 +5,12 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SshAgentService } from "../../services/ssh-agent.service";
-import { ClipboardService } from "../../services/clipboard.service";
+import { useCopy } from "../../hooks/useCopy";
 import { SettingsSection } from "./shared";
 
 export function SshAgentSection() {
   const { t } = useTranslation();
+  const copy = useCopy();
   const [on, setOn] = useState(() => SshAgentService.isEnabled());
   const [path, setPath] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -58,7 +59,7 @@ export function SshAgentSection() {
             <button
               type="button"
               className="sv-btn-secondary text-xs px-3"
-              onClick={() => void ClipboardService.copy(snippet)}
+              onClick={() => void copy(snippet)}
             >
               {t("settings.sshAgent.copy")}
             </button>

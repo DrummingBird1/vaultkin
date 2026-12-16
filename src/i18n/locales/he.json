@@ -991,7 +991,8 @@
     "copied": "{{label}} הועתק",
     "clearsIn": "יימחק מהלוח בעוד {{seconds}} שנ׳",
     "notCopied": "לא ניתן היה להעתיק: {{label}}",
-    "permissionDenied": "אין הרשאת גישה ללוח."
+    "permissionDenied": "אין הרשאת גישה ללוח.",
+    "clipboardBusy": "לא ניתן היה להעתיק בצורה בטוחה. ייתכן שתוכנה אחרת משתמשת בלוח. כדאי לנסות שוב."
   },
   "pwa": {
     "updateTitle": "יש עדכון",

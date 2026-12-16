@@ -11,7 +11,7 @@ import {
   type Page,
 } from "@playwright/test";
 import fs from "fs";
-import { execFile, execFileSync, spawnSync } from "child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "child_process";
 import os from "os";
 import path from "path";
 
@@ -224,6 +224,43 @@ test("secret copies are kept out of Windows clipboard history, and cleared only 
   expect(await win.evaluate(() => window.electron!.clipboard!.clearSecret())).toBe(false);
   expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe("user text");
   await app.evaluate(({ clipboard }) => clipboard.clear());
+});
+
+test("a secret is not copied at all while another program holds the clipboard", async () => {
+  test.skip(process.platform !== "win32", "Windows clipboard history only");
+  await app.evaluate(({ clipboard }) => clipboard.writeText("user text"));
+  const holder = spawn(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-STA",
+      "-Command",
+      "Add-Type -AssemblyName System.Windows.Forms; Add-Type -Namespace N -Name C -MemberDefinition " +
+        `'[DllImport("user32.dll")]public static extern bool OpenClipboard(IntPtr h);'; ` +
+        "$f=New-Object System.Windows.Forms.Form; " +
+        "[Console]::WriteLine([N.C]::OpenClipboard($f.Handle)); [void][Console]::In.ReadLine()",
+    ],
+    { stdio: ["pipe", "pipe", "ignore"] },
+  );
+  try {
+    const held = await new Promise<string>((r) => holder.stdout.once("data", (d) => r(String(d))));
+    expect(held.trim()).toBe("True");
+    const r = await win.evaluate(() => window.electron!.clipboard!.writeSecret("never-copied"));
+    expect(r).toEqual({ ok: false, excluded: false });
+  } finally {
+    const exited = new Promise((r) => holder.once("exit", r));
+    holder.stdin.end("\n"); // Exiting releases the clipboard.
+    await exited;
+  }
+  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe("user text");
+  // Free again: the next copy works, including line breaks.
+  const pem = "line 1\nline 2\r\nline 3\n";
+  expect(await win.evaluate((t) => window.electron!.clipboard!.writeSecret(t), pem)).toEqual({
+    ok: true,
+    excluded: true,
+  });
+  expect(await win.evaluate(() => window.electron!.clipboard!.clearSecret())).toBe(true);
 });
 
 test("SSH agent: ssh-add lists the vault key; signing needs approval and verifies", async () => {

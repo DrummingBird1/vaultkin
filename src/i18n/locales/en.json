@@ -991,7 +991,8 @@
     "copied": "{{label}} copied",
     "clearsIn": "Clears in {{seconds}}s",
     "notCopied": "{{label}} not copied",
-    "permissionDenied": "Clipboard permission denied."
+    "permissionDenied": "Clipboard permission denied.",
+    "clipboardBusy": "Vaultkin could not copy safely. Another program may be using the clipboard. Try again."
   },
   "pwa": {
     "updateTitle": "Update available",

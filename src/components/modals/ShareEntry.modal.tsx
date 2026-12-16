@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { VaultEntry } from "../../core/vault/schema";
 import { createShare, SHARE_FILE_EXT } from "../../core/share/share";
-import { ClipboardService } from "../../services/clipboard.service";
+import { useCopy } from "../../hooks/useCopy";
 import { Modal } from "../ui/Modal";
 import { IconClose } from "../icons";
 
@@ -22,6 +22,7 @@ function safeName(title: string): string {
 
 export function ShareEntryModal({ entry, onClose }: { entry: VaultEntry; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  const copy = useCopy();
   const [includePassword, setPw] = useState(true);
   const [includeTotp, setTotp] = useState(false);
   const [includeNotes, setNotes] = useState(false);
@@ -81,7 +82,7 @@ export function ShareEntryModal({ entry, onClose }: { entry: VaultEntry; onClose
             <button
               type="button"
               className="sv-btn-secondary text-xs px-3"
-              onClick={() => void ClipboardService.copy(result.code)}
+              onClick={() => void copy(result.code)}
             >
               {t("share.copyCode")}
             </button>

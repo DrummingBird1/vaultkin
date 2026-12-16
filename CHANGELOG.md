@@ -9,6 +9,7 @@
 - Entry cards no longer overlap in grid view (cards with the 2FA badge were drawn under the next row), and list rows no longer overlap by a couple of pixels.
 
 ### Security
+- Windows: a copied secret could silently end up in Clipboard History (Win+V) and cloud clipboard sync when the PC was slow or busy. Copies are now written directly instead of through PowerShell, which is also much faster. If the protected copy can't be made, nothing is copied and a message says so.
 - Updated vulnerable dependencies. One of them, `semver` (a slow-regex issue, used by the updater), is part of the desktop app; the others are build and test tools that are not shipped.
 
 ## [1.0.0-beta.3] — 2026-12-06
