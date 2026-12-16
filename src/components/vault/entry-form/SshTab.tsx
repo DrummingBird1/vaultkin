@@ -6,13 +6,14 @@
 import { useTranslation } from "react-i18next";
 import React, { useId, useState } from "react";
 import { generateSshKey, importSshKey } from "../../../core/ssh/ssh-key";
-import { ClipboardService } from "../../../services/clipboard.service";
+import { useCopy } from "../../../hooks/useCopy";
 import type { EntryFormState } from "./entry-form";
 
 type Set = <K extends keyof EntryFormState>(key: K, value: EntryFormState[K]) => void;
 
 export function SshTab({ s, set }: { s: EntryFormState; set: Set }) {
   const { t } = useTranslation();
+  const copy = useCopy();
   const ids = { comment: useId(), pem: useId(), pub: useId() };
   const [comment, setComment] = useState("");
   const [importing, setImporting] = useState(false);
@@ -72,7 +73,7 @@ export function SshTab({ s, set }: { s: EntryFormState; set: Set }) {
           <button
             type="button"
             className="sv-btn-secondary flex-1"
-            onClick={() => void ClipboardService.copy(s.ssh!.publicKey)}
+            onClick={() => void copy(s.ssh!.publicKey)}
           >
             {t("entry.ssh.copyPublic")}
           </button>

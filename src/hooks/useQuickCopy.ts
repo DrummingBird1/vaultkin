@@ -18,8 +18,7 @@ export function useQuickCopy() {
           i18n.t("quickCopy.copied", { label }),
           i18n.t("quickCopy.clearsIn", { seconds: ClipboardService.getRemainingSeconds() }),
         );
-      else
-        toastError(i18n.t("quickCopy.notCopied", { label }), i18n.t("quickCopy.permissionDenied"));
+      else toastError(i18n.t("quickCopy.notCopied", { label }), ClipboardService.failureMessage());
       return ok;
     },
     [toastSuccess, toastError],

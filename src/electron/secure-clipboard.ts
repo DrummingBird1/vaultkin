@@ -1,51 +1,91 @@
 /**
  * @file src/electron/secure-clipboard.ts
  * Copy a secret so Windows keeps it out of Clipboard History (Win+V) and
- * cloud clipboard sync.
+ * cloud clipboard sync, and clear it again if it is still ours.
  *
  * Windows honours three clipboard formats placed next to the text:
  *   ExcludeClipboardContentFromMonitorProcessing  (present = skip entirely)
  *   CanIncludeInClipboardHistory = DWORD 0
  *   CanUploadToCloudClipboard    = DWORD 0
- * Electron's clipboard API can't write custom formats together with text
- * (each write replaces the clipboard), so on Windows the write goes through
- * the OS's own PowerShell / .NET clipboard. The secret travels on stdin as
- * base64. Never in the command line, which other processes can read.
- * Anywhere else, or if PowerShell is unavailable or blocked, the caller falls
- * back to a normal clipboard write.
+ * Electron commits all entries of one clipboard.write() atomically, so the
+ * text is never on the clipboard without them.
+ *
+ * When another program holds the clipboard, Electron's write resolves as if it
+ * had worked but changes nothing. So the result is read back, retried for
+ * about two seconds, and then reported as failed. On Windows a secret is never
+ * written without the formats: no copy is better than one kept in the history.
  */
-import { execFile } from "child_process";
-import * as path from "path";
+import { clipboard, ClipboardItem } from "electron";
+import { createHash } from "crypto";
 
-const SCRIPT = [
-  "$ErrorActionPreference='Stop'",
-  "Add-Type -AssemblyName System.Windows.Forms",
-  "$b=[Console]::In.ReadToEnd().Trim()",
-  "$t=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))",
-  "$d=New-Object System.Windows.Forms.DataObject",
-  "$d.SetText($t,[System.Windows.Forms.TextDataFormat]::UnicodeText)",
-  "$z=[byte[]](0,0,0,0)",
-  "$d.SetData('ExcludeClipboardContentFromMonitorProcessing',(New-Object IO.MemoryStream(,$z)))",
-  "$d.SetData('CanIncludeInClipboardHistory',(New-Object IO.MemoryStream(,$z)))",
-  "$d.SetData('CanUploadToCloudClipboard',(New-Object IO.MemoryStream(,$z)))",
-  "[System.Windows.Forms.Clipboard]::SetDataObject($d,$true)",
-].join(";");
+const osFormat = (name: string) => `electron application/osclipboard;format="${name}"`;
+const EXCLUDE = osFormat("ExcludeClipboardContentFromMonitorProcessing");
+const HISTORY = osFormat("CanIncludeInClipboardHistory");
+const CLOUD = osFormat("CanUploadToCloudClipboard");
 
-function powershellPath(): string {
-  const root = process.env.SystemRoot ?? "C:\\Windows";
-  return path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+const ATTEMPTS = 4;
+const RETRY_MS = 100;
+
+const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+
+/** Hashes of what we may have put on the clipboard since the last clear. */
+const ours = new Set<string>();
+/** Bumped by every write and clear, so an older write stops retrying. */
+let latest = 0;
+/** Writes and clears run one at a time, in call order. */
+let queue: Promise<unknown> = Promise.resolve();
+
+function enqueue<T>(job: (isLatest: () => boolean) => Promise<T>): Promise<T> {
+  const id = ++latest;
+  const result = queue.then(() => job(() => id === latest));
+  queue = result.catch(() => undefined);
+  return result;
 }
 
-/** True when the text was written with the history-exclusion formats. */
-export function writeSecretExcludedFromHistory(text: string): Promise<boolean> {
-  if (process.platform !== "win32") return Promise.resolve(false);
-  return new Promise((resolve) => {
-    const child = execFile(
-      powershellPath(),
-      ["-NoProfile", "-NonInteractive", "-STA", "-ExecutionPolicy", "Bypass", "-Command", SCRIPT],
-      { windowsHide: true, timeout: 5000 },
-      (err) => resolve(!err),
-    );
-    child.stdin?.end(Buffer.from(text, "utf8").toString("base64"));
+async function writeExcluded(text: string, isLatest: () => boolean): Promise<boolean> {
+  const zero = () => new Blob([new Uint8Array(4)]);
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, RETRY_MS));
+    if (!isLatest()) return false;
+    try {
+      await clipboard.write([
+        new ClipboardItem({
+          "text/plain": new Blob([text], { type: "text/plain" }),
+          [EXCLUDE]: zero(),
+          [HISTORY]: zero(),
+          [CLOUD]: zero(),
+        }),
+      ]);
+      if ((await clipboard.has(EXCLUDE)) && (await clipboard.readText()) === text) return true;
+    } catch {
+      /* busy: try again */
+    }
+  }
+  return false;
+}
+
+/** `excluded` is true when the copy carries the history-exclusion formats. */
+export function writeSecret(text: string): Promise<{ ok: boolean; excluded: boolean }> {
+  return enqueue(async (isLatest) => {
+    // Remembered even if the write fails: it may have landed without us being
+    // able to read it back, and then it must still be cleared.
+    ours.add(sha(text));
+    if (process.platform === "win32") {
+      const ok = await writeExcluded(text, isLatest);
+      return { ok, excluded: ok };
+    }
+    await clipboard.writeText(text);
+    return { ok: true, excluded: false };
+  });
+}
+
+/** Wipe the clipboard, but only if it still holds a secret we put there. */
+export function clearSecret(): Promise<boolean> {
+  return enqueue(async () => {
+    if (ours.size === 0) return false;
+    const mine = ours.has(sha(await clipboard.readText()));
+    ours.clear();
+    if (mine) await clipboard.clear();
+    return mine;
   });
 }

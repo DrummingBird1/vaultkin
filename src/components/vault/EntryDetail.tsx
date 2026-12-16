@@ -9,6 +9,7 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useVaultStore } from "../../store/vault.store";
 import { useUIStore } from "../../store/ui.store";
 import { ClipboardService } from "../../services/clipboard.service";
+import { useCopy } from "../../hooks/useCopy";
 import { HistoryService } from "../../services/history.service";
 import { IconClose } from "../icons";
 import { EntryFavicon } from "./EntryFavicon";
@@ -33,6 +34,7 @@ export function EntryDetail({
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tickTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toastSuccess } = useUIStore();
+  const copy = useCopy();
   const updateEntry = useVaultStore((s) => s.updateEntry);
   const [sharing, setSharing] = useState(false);
 
@@ -91,7 +93,7 @@ export function EntryDetail({
   }, []);
 
   const copyField = async (value: string, label: string) => {
-    const ok = await ClipboardService.copy(value, label);
+    const ok = await copy(value, label);
     if (ok)
       toastSuccess(
         t("entryDetail.copied", { label }),

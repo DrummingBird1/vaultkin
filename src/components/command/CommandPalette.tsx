@@ -106,7 +106,7 @@ export function CommandPalette({
     const ok = await ClipboardService.copy(value, what);
     onClose();
     if (ok) toastSuccess(t("palette.copied", { what }), t("palette.clearsIn30"));
-    else toastError(t("palette.copyFailed"));
+    else toastError(t("palette.copyFailed"), ClipboardService.failureMessage());
   };
 
   const copyCode = async (e: VaultEntry) => {

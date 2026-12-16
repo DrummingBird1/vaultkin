@@ -8,6 +8,7 @@
  * out of Clipboard History (Win+V) and cloud clipboard sync
  * (src/electron/secure-clipboard.ts). Browser build: navigator.clipboard.
  */
+import i18n from "../i18n";
 
 const CLEAR_AFTER_MS = 30_000;
 
@@ -33,28 +34,40 @@ async function clearIfOurs(): Promise<void> {
   lastCopied = null;
 }
 
+function scheduleClear(): void {
+  if (clearTimer) clearTimeout(clearTimer);
+  clearAt = Date.now() + CLEAR_AFTER_MS;
+  clearTimer = setTimeout(() => {
+    clearTimer = null;
+    clearAt = 0;
+    void clearIfOurs();
+  }, CLEAR_AFTER_MS);
+}
+
 export const ClipboardService = {
+  /** False = not copied; show `failureMessage()` to the user. */
   async copy(value: string, _label?: string): Promise<boolean> {
     try {
       const d = desktop();
       if (d) {
         const r = await d.writeSecret(value);
-        if (!r.ok) return false;
+        if (!r.ok) {
+          // It may have landed unconfirmed. Don't delay an earlier copy's clear.
+          if (!clearTimer) scheduleClear();
+          return false;
+        }
       } else {
         await navigator.clipboard.writeText(value);
       }
       lastCopied = value;
-      if (clearTimer) clearTimeout(clearTimer);
-      clearAt = Date.now() + CLEAR_AFTER_MS;
-      clearTimer = setTimeout(() => {
-        clearTimer = null;
-        clearAt = 0;
-        void clearIfOurs();
-      }, CLEAR_AFTER_MS);
+      scheduleClear();
       return true;
     } catch {
       return false;
     }
+  },
+  failureMessage(): string {
+    return i18n.t(desktop() ? "quickCopy.clipboardBusy" : "quickCopy.permissionDenied");
   },
   getRemainingSeconds(): number {
     if (!clearAt) return 0;

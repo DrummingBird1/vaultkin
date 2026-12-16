@@ -13,7 +13,6 @@ import {
   globalShortcut,
   powerMonitor,
   session,
-  clipboard,
   dialog,
 } from "electron";
 import * as path from "path";
@@ -24,8 +23,7 @@ import { bridgeSocketPath, startBridgeServer } from "./bridge-transport";
 import { installNativeHost } from "./bridge-install";
 import * as deviceUnlock from "./device-unlock";
 import * as folderSync from "./folder-sync";
-import { writeSecretExcludedFromHistory } from "./secure-clipboard";
-import { createHash } from "crypto";
+import { clearSecret, writeSecret } from "./secure-clipboard";
 import { startSshAgent, sshAgentPath, type AgentRequest, type AgentIdentity } from "./ssh-agent";
 import { APP_ORIGIN, APP_URL, handleAppProtocol, registerAppScheme } from "./app-protocol";
 
@@ -356,23 +354,14 @@ function startApp(): void {
   // ── Secret clipboard ───────────────────────────────────────────────────
   // Copies of secrets skip Windows Clipboard History / cloud clipboard, and the
   // auto-clear only wipes the clipboard if it still holds what we put there.
-  let lastSecretHash: string | null = null;
-  const sha = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
-  ipcMain.handle("sv-clipboard-write-secret", async (event, text: unknown) => {
+  ipcMain.handle("sv-clipboard-write-secret", (event, text: unknown) => {
     if (!fromMainWindow(event) || typeof text !== "string" || text.length > 100_000)
       return { ok: false, excluded: false };
-    const excluded = await writeSecretExcludedFromHistory(text);
-    if (!excluded) await clipboard.writeText(text);
-    lastSecretHash = sha(text);
-    return { ok: true, excluded };
+    return writeSecret(text);
   });
-  ipcMain.handle("sv-clipboard-clear-secret", async (event) => {
-    if (!fromMainWindow(event) || !lastSecretHash) return false;
-    const mine = sha(await clipboard.readText()) === lastSecretHash;
-    lastSecretHash = null;
-    if (mine) await clipboard.clear();
-    return mine;
-  });
+  ipcMain.handle("sv-clipboard-clear-secret", (event) =>
+    fromMainWindow(event) ? clearSecret() : false,
+  );
 
   // ── Remember this device (OS keystore) ────────────────────────────────
   const B64 = /^[A-Za-z0-9+/]+={0,2}$/;

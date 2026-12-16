@@ -7,7 +7,7 @@
  * docs/adr/0002-recovery-kit-snapshot.md for why. Regenerate periodically
  * to keep it current; this modal doesn't track "last generated."
  */
-import { ClipboardService } from "../../services/clipboard.service";
+import { useCopy } from "../../hooks/useCopy";
 import React, { useState } from "react";
 import { useVaultStore } from "../../store/vault.store";
 import { useUIStore } from "../../store/ui.store";
@@ -21,6 +21,7 @@ export function RecoveryKitModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { vault } = useVaultStore();
   const { toastSuccess, toastError } = useUIStore();
+  const copy = useCopy();
   const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
   const [payload, setPayload] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -49,7 +50,7 @@ export function RecoveryKitModal({ onClose }: { onClose: () => void }) {
 
   const handleCopy = async () => {
     if (!recoveryKey) return;
-    if (!(await ClipboardService.copy(recoveryKey))) return;
+    if (!(await copy(recoveryKey))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
