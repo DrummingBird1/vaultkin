@@ -49,6 +49,20 @@ export async function createVault(
   return { encryptedPayload: JSON.stringify(payload), vault, sessionKeys: keys };
 }
 
+/**
+ * Highest KDF cost a vault file may ask for. Far above anything the app writes
+ * (Argon2id t=3, 64 MiB, p=1; PBKDF2 600k), low enough to finish in seconds.
+ * Raise these before raising DEFAULT_KDF past them.
+ */
+const KDF_LIMITS = {
+  iterations: { Argon2id: 32, "PBKDF2-SHA256": 10_000_000 },
+  memoryKiB: 256 * 1024,
+  parallelism: 16,
+} as const;
+
+const isIntegerIn = (value: unknown, min: number, max: number): boolean =>
+  Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+
 /** Parse and validate an on-disk payload; throws VaultCorruptError. */
 function parsePayload(encryptedPayload: string): VaultPayload {
   let payload: VaultPayload;
@@ -79,12 +93,24 @@ function parsePayload(encryptedPayload: string): VaultPayload {
   if (payload.kdf?.name !== "Argon2id" && payload.kdf?.name !== "PBKDF2-SHA256") {
     throw new VaultCorruptError(`Unknown KDF: ${payload.kdf?.name}`);
   }
-  if (
-    typeof payload.kdf.iterations !== "number" ||
-    !Number.isInteger(payload.kdf.iterations) ||
-    payload.kdf.iterations <= 0
-  ) {
+  // The upper limits matter too: Argon2 runs synchronously in WASM, so a huge
+  // count from a damaged or tampered file would freeze the app for hours.
+  const { name, iterations, memoryKiB, parallelism } = payload.kdf;
+  if (!isIntegerIn(iterations, 1, KDF_LIMITS.iterations[name])) {
     throw new VaultCorruptError("Vault payload has an invalid KDF iteration count");
+  }
+  if (name === "Argon2id") {
+    // Both are optional in the header; engine.ts fills in the defaults.
+    if (memoryKiB != null && !isIntegerIn(memoryKiB, 8, KDF_LIMITS.memoryKiB)) {
+      throw new VaultCorruptError("Vault payload has an invalid KDF memory size");
+    }
+    if (parallelism != null && !isIntegerIn(parallelism, 1, KDF_LIMITS.parallelism)) {
+      throw new VaultCorruptError("Vault payload has an invalid KDF parallelism");
+    }
+    // Argon2 needs at least 8 KiB per lane.
+    if ((memoryKiB ?? 65536) < 8 * (parallelism ?? 1)) {
+      throw new VaultCorruptError("Vault payload has an invalid KDF memory size");
+    }
   }
 
   // Validate every base64 field up front. A corrupted or truncated vault

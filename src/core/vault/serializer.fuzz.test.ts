@@ -78,6 +78,36 @@ describe("openVault fuzzing — arbitrary field corruption", () => {
     );
   });
 
+  // Random doubles include huge whole numbers. Without an upper limit, Argon2
+  // ran billions of rounds and this suite hung now and then.
+  it.each([
+    ["iterations", 33],
+    ["iterations", 2_000_000_000],
+    ["iterations", 9007199254740993000],
+    ["memoryKiB", 7],
+    ["memoryKiB", 256 * 1024 + 1],
+    ["memoryKiB", "65536"],
+    ["parallelism", 0],
+    ["parallelism", 17],
+    ["parallelism", 1.5],
+  ])("rejects kdf.%s = %s as corrupt without deriving a key", async (field, value) => {
+    const base = await validPayload();
+    const mutated = { ...base, kdf: { ...(base.kdf as object), [field]: value } };
+    await expect(openVault(JSON.stringify(mutated), PASSWORD)).rejects.toThrow(VaultCorruptError);
+  });
+
+  it("rejects less Argon2 memory than its lanes need", async () => {
+    const base = await validPayload();
+    const mutated = { ...base, kdf: { ...(base.kdf as object), memoryKiB: 16, parallelism: 4 } };
+    await expect(openVault(JSON.stringify(mutated), PASSWORD)).rejects.toThrow(VaultCorruptError);
+  });
+
+  it("rejects a huge PBKDF2 iteration count", async () => {
+    const base = await validPayload();
+    const mutated = { ...base, kdf: { name: "PBKDF2-SHA256", iterations: 10_000_001 } };
+    await expect(openVault(JSON.stringify(mutated), PASSWORD)).rejects.toThrow(VaultCorruptError);
+  });
+
   it("never throws an untyped error for an arbitrary kdf.name value", async () => {
     const base = await validPayload();
     await fc.assert(
