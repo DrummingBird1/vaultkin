@@ -22,3 +22,17 @@ allowBuilds:
 # fixes that without turning this into an actual monorepo.
 packages:
   - "."
+
+# Security fixes for transitive packages whose parent pins an older version.
+# Remove an entry once its parent accepts the fixed version by itself (check
+# with `pnpm why <package>` and `pnpm audit`). semver is the only one that
+# ships in the app (through electron-updater); the rest are build/test tools.
+overrides:
+  "brace-expansion@1": "^1.1.21"
+  "brace-expansion@2": "^2.1.7"
+  "qs@6": "^6.16.1"
+  "semver@7": "^7.8.6"
+  "serialize-javascript@7": "^7.1.3"
+  "tar@7": "^8.0.2"
+  "terser@5": "^5.51.3"
+  "undici@6": "^6.29.1"
