@@ -9,6 +9,7 @@
 - Entry cards no longer overlap in grid view (cards with the 2FA badge were drawn under the next row), and list rows no longer overlap by a couple of pixels.
 
 ### Security
+- A damaged or tampered vault file could ask for an extreme key-derivation cost and freeze the app. Such files are now rejected as corrupted. Vaults made by the app are not affected.
 - Windows: a copied secret could silently end up in Clipboard History (Win+V) and cloud clipboard sync when the PC was slow or busy. Copies are now written directly instead of through PowerShell, which is also much faster. If the protected copy can't be made, nothing is copied and a message says so.
 - Updated vulnerable dependencies. One of them, `semver` (a slow-regex issue, used by the updater), is part of the desktop app; the others are build and test tools that are not shipped.
 
