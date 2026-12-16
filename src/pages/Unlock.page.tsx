@@ -251,7 +251,7 @@ export function UnlockPage() {
         />
       )}
       {showCreate && <CreateVaultModal onClose={() => setShowCreate(false)} />}
-      <div
+      <main
         className="min-h-screen bg-(--bg-base) flex items-center justify-center p-6"
         style={{
           background:
@@ -437,7 +437,7 @@ export function UnlockPage() {
             <IconShield className="w-3.5 h-3.5" /> {t("app.footer")}
           </p>
         </div>
-      </div>
+      </main>
     </>
   );
 }
