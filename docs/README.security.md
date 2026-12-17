@@ -2,7 +2,7 @@
 
 **Zero-knowledge password manager and 2FA authenticator** — built with React, Web Crypto API, Argon2id, and Electron.
 
-[![CI](https://github.com/DrummingBird1/vaultkin/actions/workflows/ci.yml/badge.svg)](https://github.com/DrummingBird1/vaultkin/actions)
+[![CI](https://github.com/solvaris-studio/vaultkin/actions/workflows/ci.yml/badge.svg)](https://github.com/solvaris-studio/vaultkin/actions)
 [![Coverage](https://codecov.io/gh/securevault/securevault/badge.svg)](https://codecov.io/gh/securevault/securevault)
 
 ---

@@ -38,7 +38,7 @@ your master password never leaves your device, and your data is encrypted before
 
 ### Install dependencies
 ```bash
-git clone https://github.com/DrummingBird1/vaultkin.git
+git clone https://github.com/solvaris-studio/vaultkin.git
 cd vaultkin
 pnpm install
 ```

@@ -61,5 +61,5 @@ it in the app (Settings → Danger zone).
 Each release includes:
 
 - `SHA256SUMS.txt`, the SHA-256 checksums of the files;
-- build provenance: `gh attestation verify <file> --repo DrummingBird1/vaultkin`;
+- build provenance: `gh attestation verify <file> --repo solvaris-studio/vaultkin`;
 - `sbom.json`, the CycloneDX software bill of materials.

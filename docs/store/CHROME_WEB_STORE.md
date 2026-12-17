@@ -33,13 +33,13 @@ Autofill logins, one-time codes and passkeys from your Vaultkin desktop app.
 > Built with the help of AI and reviewed by the developer.
 >
 > Requires the Vaultkin desktop app (Windows, macOS, Linux), free and open
-> source under GPL-3.0: https://github.com/DrummingBird1/vaultkin
+> source under GPL-3.0: https://github.com/solvaris-studio/vaultkin
 >
 > After installing, open Settings → Browser extension in the app, paste this
 > extension's ID and confirm the pairing code.
 
-**Homepage:** https://github.com/DrummingBird1/vaultkin
-**Support:** https://github.com/DrummingBird1/vaultkin/issues
+**Homepage:** https://github.com/solvaris-studio/vaultkin
+**Support:** https://github.com/solvaris-studio/vaultkin/issues
 
 **Graphics:**
 - Icon 128×128: `extension/icons/icon-128.png`
@@ -77,7 +77,7 @@ Certify all three: not sold to third parties, not used for unrelated
 purposes, not used for creditworthiness or lending.
 
 **Privacy policy URL:**
-https://github.com/DrummingBird1/vaultkin/blob/master/PRIVACY.md
+https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
 
 ## Distribution
 
