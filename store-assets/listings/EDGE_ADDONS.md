@@ -1,6 +1,6 @@
 # Microsoft Edge Add-ons listing
 
-Upload `release/extension/Vaultkin-extension-edge-<version>.zip` (built by
+Upload `dist/edge/Vaultkin-extension-edge-<version>.zip` (built by
 `pnpm package:extension`) in Partner Center. The package is the Chrome build.
 
 **Name:** Vaultkin

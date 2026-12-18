@@ -2,11 +2,9 @@
 node_modules/
 
 # Build output
+build/
 dist/
 release/
-build/*
-# The app icon electron-builder packages (rendered from store-assets/logo/logo.svg)
-!build/icon.png
 *.tsbuildinfo
 
 # Test / coverage

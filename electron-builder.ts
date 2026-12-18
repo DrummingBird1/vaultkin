@@ -13,8 +13,8 @@
  * build output — don't rename this without re-testing `electron:dist:*`.
  *
  * `files`/`directories.output` assume `pnpm run electron:build` already ran
- * (compiles the renderer to dist/renderer and the main process to
- * dist/electron — see those scripts). This config only packages what's
+ * (compiles the renderer to build/renderer and the main process to
+ * build/electron — see those scripts). This config only packages what's
  * already built; it doesn't build anything itself.
  *
  * Type-checked under config/tsconfig.electron-builder.json, NOT the root
@@ -83,22 +83,22 @@ const config: Configuration = {
 
   directories: {
     output: "release",
-    buildResources: "build",
+    buildResources: "build-resources",
   },
 
-  // package.json's own "main" (dist/electron/main.js) is reused as-is —
+  // package.json's own "main" (build/electron/main.js) is reused as-is —
   // no extraMetadata override needed.
   // Standalone native-messaging host (built per OS by build:bridge-host).
-  extraResources: [{ from: "dist/bridge-host", to: "bridge-host" }],
+  extraResources: [{ from: "build/bridge-host", to: "bridge-host" }],
   files: [
-    "dist/electron/**/*",
-    "!dist/electron/**/*.test.js",
-    "dist/renderer/**/*",
+    "build/electron/**/*",
+    "!build/electron/**/*.test.js",
+    "build/renderer/**/*",
     "package.json",
     "!**/*.map",
   ],
 
-  // A single square build/icon.png (>=256px, ideally 1024px — see
+  // A single square build-resources/icon.png (>=256px, ideally 1024px — see
   // scripts/generate-icons.cjs) is enough; electron-builder auto-generates
   // the per-platform .icns/.ico from it.
   mac: {

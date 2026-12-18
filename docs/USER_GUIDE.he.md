@@ -221,7 +221,7 @@ pnpm electron:dist:linux    # AppImage / deb / rpm
 ### התקנה (פיתוח)
 1. הרץ `pnpm build:extension`.
 2. פתח `chrome://extensions/` והפעל **Developer mode**.
-3. **Load unpacked** → בחר את התיקייה `dist/extension/`.
+3. **Load unpacked** → בחר את התיקייה `build/extension/`.
 4. העתק את **Extension ID** מהדף.
 
 Firefox 128+: ראה [extension/README.md](../extension/README.md).

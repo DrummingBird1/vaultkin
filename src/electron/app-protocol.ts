@@ -7,7 +7,7 @@
  * showed a blank window. A custom standard + secure scheme also gives the
  * renderer a real, stable origin and lets us send a real CSP response header.
  *
- * Only files under dist/renderer are served (no path traversal); anything
+ * Only files under build/renderer are served (no path traversal); anything
  * without an extension falls back to index.html (hash routing needs none, but
  * it's harmless).
  */

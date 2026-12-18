@@ -16,9 +16,9 @@ over native messaging, end-to-end encrypted. See
 2. Start the app with `SV_BROWSER_EXTENSION=1` and the Settings section turned on
    in `src/features.ts`. Use a test vault.
 3. Chrome, Edge, Brave: `chrome://extensions` → **Developer mode** → **Load
-   unpacked** → `dist/extension/`.
+   unpacked** → `build/extension/`.
    Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** →
-   `dist/extension-firefox/manifest.json`.
+   `build/extension-firefox/manifest.json`.
 4. In the app: **Settings → Browser extension** → paste the extension ID → **Turn
    on** next to the browser (Firefox uses the fixed add-on id).
 5. The extension's welcome page or popup → **Connect**. If both show the same code, approve in the app
@@ -55,7 +55,7 @@ over native messaging, end-to-end encrypted. See
 ## Packages
 
 `pnpm package:extension` builds the Chrome, Edge and Firefox zips into
-`release/extension/` with SHA-256 sums, and checks each final package (exact
+`dist/chrome/`, `dist/edge/` and `dist/firefox/` with SHA-256 sums in `dist/`, and checks each final package (exact
 permissions, no source maps, no localhost, no `externally_connectable`, version).
 Older zips are moved to `archive/<version>/` (git-ignored), never overwritten.
 Firefox also needs the source archive and the build steps in

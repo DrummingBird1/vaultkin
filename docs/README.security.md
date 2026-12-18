@@ -140,7 +140,7 @@ pnpm run test:coverage  # With coverage report
 ### Build
 
 ```bash
-pnpm run build              # PWA production build → dist/renderer/
+pnpm run build              # PWA production build → build/renderer/
 pnpm run electron:dist:mac  # macOS DMG (universal: x64 + arm64)
 pnpm run electron:dist:win  # Windows NSIS installer
 pnpm run electron:dist:linux # AppImage + deb + rpm

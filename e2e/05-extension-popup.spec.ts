@@ -1,5 +1,5 @@
 /**
- * The extension popup (built dist/extension/popup) with its real texts and
+ * The extension popup (built build/extension/popup) with its real texts and
  * chrome.* stubbed to play the background worker. Set SV_SHOTS to a folder to
  * also save pictures of it.
  */
@@ -7,7 +7,7 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "dist", "extension");
+const DIST = path.resolve(__dirname, "..", "build", "extension");
 const ORIGIN = "https://popup.test";
 const TYPES: Record<string, string> = {
   ".html": "text/html",

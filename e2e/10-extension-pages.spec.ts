@@ -1,5 +1,5 @@
 /**
- * Every page of the built extension (dist/extension) in real Chromium, in
+ * Every page of the built extension (build/extension) in real Chromium, in
  * English, Hebrew and German (German falls back to English): no console
  * errors, no uncaught exceptions, no serious or critical axe findings, and
  * no horizontal overflow at the popup width.
@@ -8,7 +8,7 @@ import { test, expect, chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "dist", "extension");
+const DIST = path.resolve(__dirname, "..", "build", "extension");
 const PAGES = ["popup/popup.html", "welcome/welcome.html", "whatsnew/whatsnew.html"];
 
 test.skip(({ browserName }) => browserName !== "chromium", "loads a Chromium extension");

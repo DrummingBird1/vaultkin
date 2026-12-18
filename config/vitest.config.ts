@@ -54,7 +54,7 @@ export default defineConfig({
 
     // Test file patterns
     include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}", "extension/src/**/*.test.ts"],
-    exclude: ["node_modules", "dist", "release"],
+    exclude: ["node_modules", "build", "dist", "release"],
 
     // Timeout: integration tests can be slow due to crypto ops
     testTimeout: 30_000,

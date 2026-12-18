@@ -156,7 +156,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: web-dist
-          path: dist/renderer/
+          path: build/renderer/
           retention-days: 7
 
   # ── 6. Lighthouse (Core Web Vitals) ───────────────────────────────────────
@@ -178,7 +178,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: web-dist
-          path: dist/renderer
+          path: build/renderer
       - run: pnpm run lighthouse
       - uses: actions/upload-artifact@v7
         if: always()
@@ -238,13 +238,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: extension-dist
-          path: dist/extension/
+          path: build/extension/
           retention-days: 7
 
   # ── 8b. CLI (release tags only) ────────────────────────────────────────────
   # The extension store zips are left out while the extension is unpublished
   # (src/features.ts); job 8 still builds and validates it. To ship them again,
-  # add `pnpm run build:extension:release` and zip dist/extension{,-firefox}.
+  # add `pnpm run build:extension:release` and zip build/extension{,-firefox}.
   release-extras:
     name: Release CLI
     runs-on: ubuntu-latest
@@ -257,7 +257,7 @@ jobs:
         run: |
           pnpm run build:cli
           mkdir -p extras
-          cp dist/cli/sv.cjs "extras/sv-${GITHUB_REF_NAME}.cjs"
+          cp build/cli/sv.cjs "extras/sv-${GITHUB_REF_NAME}.cjs"
       - uses: actions/upload-artifact@v7
         with:
           name: electron-extras-${{ github.ref_name }}

@@ -223,7 +223,7 @@ A second password you set up. If someone forces you to open the vault, you type 
 ### Install (development)
 1. Run `pnpm build:extension`.
 2. Open `chrome://extensions/` and turn on **Developer mode**.
-3. **Load unpacked** → choose the `dist/extension/` folder.
+3. **Load unpacked** → choose the `build/extension/` folder.
 4. Copy the **Extension ID** from the page.
 
 Firefox 128+: see [extension/README.md](../extension/README.md).

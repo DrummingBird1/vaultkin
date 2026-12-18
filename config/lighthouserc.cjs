@@ -15,14 +15,14 @@ module.exports = {
     collect: {
       // staticDistDir spins up its own local static server against the
       // production build — no need to run `vite preview` ourselves first.
-      // Absolute path (via __dirname), not "../dist/renderer" — LHCI
+      // Absolute path (via __dirname), not "../build/renderer" — LHCI
       // resolves relative collect/upload paths against the *process's*
       // working directory, not this config file's directory. Since
       // `pnpm run lighthouse` runs from the project root, a relative
-      // "../dist/renderer" silently resolved one level ABOVE the project
+      // "../build/renderer" silently resolved one level ABOVE the project
       // (a sibling directory that doesn't exist) instead of into it —
       // every audit failed with a 404 until this was made absolute.
-      staticDistDir: path.resolve(__dirname, "..", "dist", "renderer"),
+      staticDistDir: path.resolve(__dirname, "..", "build", "renderer"),
       url: ["http://localhost/index.html"],
       numberOfRuns: 3,
     },

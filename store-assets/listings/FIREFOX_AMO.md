@@ -1,6 +1,6 @@
 # Firefox Add-ons (AMO) listing
 
-Upload `release/extension/Vaultkin-extension-firefox-<version>.zip` (built by
+Upload `dist/firefox/Vaultkin-extension-firefox-<version>.zip` (built by
 `pnpm package:extension`). Desktop only; do not mark Android.
 
 **Name:** Vaultkin
@@ -29,7 +29,7 @@ archive of the tagged commit (`git archive --format=zip <tag>`) with these steps
    byte-identical only with the same zlib.
 2. `pnpm install --frozen-lockfile`
 3. `pnpm package:extension`
-4. The result is `release/extension/Vaultkin-extension-firefox-<version>.zip`;
+4. The result is `dist/firefox/Vaultkin-extension-firefox-<version>.zip`;
    `SHA256SUMS-<version>.txt` next to it has its checksum. The zip is
    reproducible: same files, order and dates on every build.
 

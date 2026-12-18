@@ -10,7 +10,7 @@
  *
  * Produces:
  *   extension/icons/icon-{16,32,48,128}.png
- *   build/icon.png                  (1024x1024; electron-builder derives .ico/.icns)
+ *   build-resources/icon.png                  (1024x1024; electron-builder derives .ico/.icns)
  *   public/icons/icon-{32,192,512}.png
  *   public/favicon.svg              (copy of the small mark)
  */
@@ -33,7 +33,7 @@ const small = full
 
 const targets = [
   ...[16, 32, 48, 128].map((s) => [s, `extension/icons/icon-${s}.png`]),
-  [1024, "build/icon.png"],
+  [1024, "build-resources/icon.png"],
   ...[32, 192, 512].map((s) => [s, `public/icons/icon-${s}.png`]),
 ];
 

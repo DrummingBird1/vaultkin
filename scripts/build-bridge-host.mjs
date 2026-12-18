@@ -1,7 +1,7 @@
 /**
  * Build the browser-extension native-messaging host as a standalone binary
  * (Node single executable application), so the packaged app no longer needs
- * the RunAsNode fuse. Output: dist/bridge-host/vaultkin-bridge-host[.exe]
+ * the RunAsNode fuse. Output: build/bridge-host/vaultkin-bridge-host[.exe]
  *
  * Windows/Linux: wraps the Node binary running this script (CI builds on each
  * OS). macOS (or `--mac-universal` anywhere): downloads the official Node
@@ -9,7 +9,7 @@
  * against nodejs.org's SHASUMS256.txt, injects the host into each and merges
  * them with `lipo` into one universal binary, ad hoc signed (the release
  * signing step re-signs it with the real identity). Off a Mac, lipo/codesign
- * are skipped and the two per-arch binaries are left in dist/bridge-host/mac
+ * are skipped and the two per-arch binaries are left in build/bridge-host/mac
  * for inspection.
  *
  * The SEA blob is architecture-independent (no snapshot, no code cache), so
@@ -25,7 +25,7 @@ import { inject } from "postject";
 
 const SENTINEL = "NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2";
 const NAME = "vaultkin-bridge-host";
-const out = "dist/bridge-host";
+const out = "build/bridge-host";
 const isMac = process.platform === "darwin";
 const macUniversal = isMac || process.argv.includes("--mac-universal");
 

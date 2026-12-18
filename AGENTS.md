@@ -53,7 +53,7 @@ securevault/
 │   ├── components/{modals,vault,layout}/     # *.modal.tsx, vault views (grid/list/service), app shell
 │   ├── hooks/
 │   ├── pages/                                # *.page.tsx — Vault, Unlock, Authenticator, Generator, Health, Settings
-│   ├── cli/                                  # `sv` CLI (read-only, bundled by scripts/build-cli.mjs → dist/cli/sv.cjs)
+│   ├── cli/                                  # `sv` CLI (read-only, bundled by scripts/build-cli.mjs → build/cli/sv.cjs)
 │   ├── i18n/                                 # react-i18next setup, en/he locales (partial migration — see gotchas)
 │   ├── electron/                             # main process, preload, updater
 │   └── styles/globals.css                    # sv-* design-system layer

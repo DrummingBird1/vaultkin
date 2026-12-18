@@ -10,7 +10,7 @@ key or a custom field, and fill templates such as `.env` files.
    folder. The app keeps an encrypted copy there (`Vaultkin.svault`).
    `sv` reads that file. It finds it automatically, or you can pass `--vault`
    or set `SV_VAULT`.
-2. Build it: `pnpm build:cli`. Then run `node dist/cli/sv.cjs …`. With
+2. Build it: `pnpm build:cli`. Then run `node build/cli/sv.cjs …`. With
    `pnpm link --global` it's available as `sv`.
 
 ## Commands

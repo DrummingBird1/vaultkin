@@ -2,7 +2,7 @@
 
 The text to paste into the Chrome Web Store developer dashboard for the
 Vaultkin extension. Build the packages with `pnpm package:extension`; upload
-`release/extension/Vaultkin-extension-chrome-<version>.zip`. Edge and Firefox:
+`dist/chrome/Vaultkin-extension-chrome-<version>.zip`. Edge and Firefox:
 [EDGE_ADDONS.md](EDGE_ADDONS.md), [FIREFOX_AMO.md](FIREFOX_AMO.md).
 
 ## Store listing

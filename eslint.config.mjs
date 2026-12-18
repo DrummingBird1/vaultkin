@@ -12,7 +12,14 @@ import eslintConfigPrettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "release/**", "coverage/**", "node_modules/**", "extension/**"],
+    ignores: [
+      "build/**",
+      "dist/**",
+      "release/**",
+      "coverage/**",
+      "node_modules/**",
+      "extension/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

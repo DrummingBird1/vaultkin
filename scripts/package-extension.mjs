@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * @file scripts/package-extension.mjs
- * Builds the store packages of the browser extension from dist/: one zip each
- * for Chrome, Edge and Firefox, plus SHA256SUMS. The zips are reproducible:
+ * Builds the store packages of the browser extension from build/ into dist/<browser>/:
+ * one zip each for Chrome, Edge and Firefox, plus dist/SHA256SUMS. The zips are reproducible:
  * sorted file order, a fixed date, no source maps.
  *
  * The checks run on the final packages, not on the source manifest: exact
@@ -11,7 +11,7 @@
  * declaration. Old zips are moved to archive/<version>/, never overwritten.
  *
  *   pnpm package:extension            # builds first
- *   pnpm package:extension --no-build # packages the current dist/
+ *   pnpm package:extension --no-build # packages the current build/
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { crc32, deflateRawSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = path.join(root, "release", "extension");
+const outDir = path.join(root, "dist");
 const source = JSON.parse(readFileSync(path.join(root, "extension", "manifest.json"), "utf8"));
 const version = source.version;
 
@@ -142,9 +142,9 @@ function check(target, entries) {
 }
 
 const TARGETS = {
-  chrome: path.join(root, "dist", "extension"),
-  edge: path.join(root, "dist", "extension"),
-  firefox: path.join(root, "dist", "extension-firefox"),
+  chrome: path.join(root, "build", "extension"),
+  edge: path.join(root, "build", "extension"),
+  firefox: path.join(root, "build", "extension-firefox"),
 };
 
 // Check every package first; write nothing unless all are clean.
@@ -192,12 +192,13 @@ function moveAside(file) {
 mkdirSync(outDir, { recursive: true });
 const sums = [];
 for (const [target, entries] of built) {
-  const file = path.join(outDir, `Vaultkin-extension-${target}-${version}.zip`);
+  mkdirSync(path.join(outDir, target), { recursive: true });
+  const file = path.join(outDir, target, `Vaultkin-extension-${target}-${version}.zip`);
   moveAside(file);
   const data = zip(entries);
   writeFileSync(file, data);
   const sha = createHash("sha256").update(data).digest("hex");
-  sums.push(`${sha}  ${path.basename(file)}`);
+  sums.push(`${sha}  ${target}/${path.basename(file)}`);
   console.log(
     `${target}: ${path.relative(root, file)} (${entries.length} files, ${data.length} bytes)`,
   );

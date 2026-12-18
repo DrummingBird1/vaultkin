@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * @file scripts/build-extension.mjs
- * Bundles the browser extension (extension/) into dist/extension/.
+ * Bundles the browser extension (extension/) into build/extension/.
  *
  * Previously extension/ had no build step at all — Chrome loaded the plain
  * JS files directly unbundled. That still works today (nothing here changes
@@ -11,7 +11,7 @@
  * (see CLAUDE.md invariant #9) — no bundler meant no easy way to share code
  * across that boundary. This gives the extension a real (if minimal) build
  * output for CI validation and eventual Chrome Web Store packaging, without
- * changing the source layout: dist/extension/ mirrors extension/ exactly
+ * changing the source layout: build/extension/ mirrors extension/ exactly
  * (manifest.json's relative paths — src/background.js, popup/popup.html,
  * etc. — work unmodified against the bundled output).
  *
@@ -27,7 +27,7 @@ import { cpSync, mkdirSync, existsSync, rmSync, readFileSync, writeFileSync } fr
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const srcDir = path.join(root, "extension");
-const outDir = path.join(root, "dist", "extension");
+const outDir = path.join(root, "build", "extension");
 
 // Start clean so files removed from the source don't linger in the package.
 rmSync(outDir, { recursive: true, force: true });
@@ -106,7 +106,7 @@ console.log(`Extension bundled to ${path.relative(root, outDir)}/`);
 // Same bundles; the manifest differs: background scripts instead of a service
 // worker and a fixed add-on id (native messaging allows it by id).
 export const FIREFOX_ID = "{40652986-4543-48c0-97f0-dd0ae5279fb6}";
-const ffDir = path.join(root, "dist", "extension-firefox");
+const ffDir = path.join(root, "build", "extension-firefox");
 rmSync(ffDir, { recursive: true, force: true });
 cpSync(outDir, ffDir, { recursive: true });
 const ff = JSON.parse(readFileSync(path.join(outDir, "manifest.json"), "utf8"));
