@@ -1,5 +1,5 @@
 /**
- * The Vaultkin mark (same drawing as assets/logo.svg, which renders the app
+ * The Vaultkin mark (same drawing as store-assets/logo/logo.svg, which renders the app
  * and extension icons). `simple` drops the rivets for small sizes, matching
  * the <48px icons produced by scripts/generate-icons.cjs.
  */

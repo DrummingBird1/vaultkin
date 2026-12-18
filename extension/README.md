@@ -59,7 +59,7 @@ over native messaging, end-to-end encrypted. See
 permissions, no source maps, no localhost, no `externally_connectable`, version).
 Older zips are moved to `archive/<version>/` (git-ignored), never overwritten.
 Firefox also needs the source archive and the build steps in
-[docs/store/FIREFOX_AMO.md](../docs/store/FIREFOX_AMO.md).
+[store-assets/listings/FIREFOX_AMO.md](../store-assets/listings/FIREFOX_AMO.md).
 
 ## Checks
 

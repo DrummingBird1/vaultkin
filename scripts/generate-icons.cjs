@@ -1,6 +1,6 @@
 /**
  * @file scripts/generate-icons.cjs
- * Rasterizes the Vaultkin logo (assets/logo.svg, the single source of truth)
+ * Rasterizes the Vaultkin logo (store-assets/logo/logo.svg, the single source of truth)
  * into every PNG the app, PWA and extension need. Uses the Chromium that
  * Playwright already installs for the E2E suite, so no image library is
  * added. Below 48px a simplified mark (no bolts, heavier strokes) is used so
@@ -19,7 +19,7 @@ const path = require("path");
 const { chromium } = require("@playwright/test");
 
 const root = path.resolve(__dirname, "..");
-const full = fs.readFileSync(path.join(root, "assets", "logo.svg"), "utf8");
+const full = fs.readFileSync(path.join(root, "store-assets", "logo", "logo.svg"), "utf8");
 
 // Small-size variant: same mark, bolts dropped, strokes thickened.
 const small = full

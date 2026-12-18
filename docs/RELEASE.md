@@ -50,7 +50,7 @@ then run `release/win-unpacked/Vaultkin.exe` and check:
 
 - **License.** Decided: GPL-3.0-only (`LICENSE`).
 - **Name and brand.** Check that "Vaultkin" can be used: trademarks, store
-  listings, domain. The logo is `assets/logo.svg` (a vault door with a V);
+  listings, domain. The logo is `store-assets/logo/logo.svg` (a vault door with a V);
   `node scripts/generate-icons.cjs` renders every PNG from it. Store
   screenshots are still to do.
 - **Store accounts.** Set up the Web Store, Edge Add-ons and AMO developer

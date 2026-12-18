@@ -7,7 +7,7 @@ Upload `release/extension/Vaultkin-extension-firefox-<version>.zip` (built by
 **Summary:** Autofill logins and one-time codes from your Vaultkin desktop app.
 **Categories:** Privacy & Security
 **License:** GPL-3.0
-**Description:** `docs/store/description/<locale>.txt`, the same text as Chrome.
+**Description:** `store-assets/description/<locale>.txt`, the same text as Chrome.
 AMO shows it as plain text with line breaks and links; it already says that
 Firefox fills from the toolbar window.
 **Homepage, support, privacy:** as in the table in CHROME_WEB_STORE.md.

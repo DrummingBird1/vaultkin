@@ -5,7 +5,7 @@ node_modules/
 dist/
 release/
 build/*
-# The app icon electron-builder packages (rendered from assets/logo.svg)
+# The app icon electron-builder packages (rendered from store-assets/logo/logo.svg)
 !build/icon.png
 *.tsbuildinfo
 
