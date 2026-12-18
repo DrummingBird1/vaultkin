@@ -15,6 +15,15 @@ export type UpdateStatus =
   | { status: "downloaded"; version: string }
   | { status: "error"; message: string };
 
+/** Same shape as in src/electron/bridge-install.ts. */
+export interface BrowserStatus {
+  id: string;
+  name: string;
+  enabled: boolean;
+  ok: boolean;
+  needsId: boolean;
+}
+
 export interface ElectronBridge {
   platform: string;
   version: string;
@@ -24,7 +33,8 @@ export interface ElectronBridge {
     onClosed: (cb: (connId: number) => void) => () => void;
     send: (connId: number, msg: object) => Promise<boolean>;
     close: (connId: number) => Promise<void>;
-    installHost: (extensionIds: string[]) => Promise<{ manifest: string; registered: number }>;
+    browsers: () => Promise<BrowserStatus[]>;
+    setBrowser: (id: string, on: boolean, devId?: string) => Promise<BrowserStatus[]>;
   };
   /** Present from M5: encrypted vault copy in a user-chosen folder. */
   folderSync?: {

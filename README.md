@@ -57,7 +57,7 @@ securevault/
 │   │   ├── breach.service.ts      ← HIBP k-anonymity
 │   │   ├── duress.service.ts      ← duress password
 │   │   ├── history.service.ts     ← per-entry version history
-│   │   ├── extension-bridge.service.ts ← messages to browser extension
+│   │   ├── bridge.service.ts         ← answers the browser extension
 │   │   ├── unlock-throttle.service.ts  ← exponential backoff after failed unlocks
 │   │   ├── app-lifecycle.service.ts    ← wires memory hygiene into lock
 │   │   ├── ipc.service.ts, clipboard.service.ts, biometric.service.ts,
@@ -81,19 +81,19 @@ securevault/
 
 ## Security design
 
-| Layer             | Algorithm                                                    | Reference               |
-| ----------------- | ------------------------------------------------------------ | ----------------------- |
-| Key derivation    | Argon2id (m=64MiB, t=3, p=1)                                 | RFC 9106                |
-| Encryption        | AES-256-GCM                                                  | NIST SP 800-38D         |
-| Integrity         | HMAC-SHA256 (Encrypt-then-MAC)                               | RFC 2104                |
-| 2FA               | TOTP (HMAC-SHA1/256/512, 6/8 digits)                         | RFC 6238                |
-| Storage           | IndexedDB (browser) / OS keychain (desktop)                  | —                       |
-| Clipboard         | Auto-clear after 30s (configurable)                          | —                       |
-| Auto-lock         | 5min inactivity (configurable, system-aware)                 | —                       |
-| Browser extension | In-memory cache, 5min TTL, externally_connectable allow-list | —                       |
-| Sync              | E2E encrypted WebDAV                                         | RFC 4918                |
-| CSP (Electron)    | `default-src 'self'`, no eval, no iframes                    | —                       |
-| Sandbox           | contextIsolation + sandbox + nodeIntegration: false          | Electron Best Practices |
+| Layer             | Algorithm                                                         | Reference               |
+| ----------------- | ----------------------------------------------------------------- | ----------------------- |
+| Key derivation    | Argon2id (m=64MiB, t=3, p=1)                                      | RFC 9106                |
+| Encryption        | AES-256-GCM                                                       | NIST SP 800-38D         |
+| Integrity         | HMAC-SHA256 (Encrypt-then-MAC)                                    | RFC 2104                |
+| 2FA               | TOTP (HMAC-SHA1/256/512, 6/8 digits)                              | RFC 6238                |
+| Storage           | IndexedDB (browser) / OS keychain (desktop)                       | —                       |
+| Clipboard         | Auto-clear after 30s (configurable)                               | —                       |
+| Auto-lock         | 5min inactivity (configurable, system-aware)                      | —                       |
+| Browser extension | No login cache; encrypted connection to the app, paired both ways | —                       |
+| Sync              | E2E encrypted WebDAV                                              | RFC 4918                |
+| CSP (Electron)    | `default-src 'self'`, no eval, no iframes                         | —                       |
+| Sandbox           | contextIsolation + sandbox + nodeIntegration: false               | Electron Best Practices |
 
 ## Build
 

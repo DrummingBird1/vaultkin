@@ -1,0 +1,52 @@
+Vaultkin fills your website logins and one-time codes from the Vaultkin password manager on your computer. For people who want their passwords on their own device, with no account and no cloud.
+
+Beta. Not externally audited. Requires the free Vaultkin desktop app (Windows, macOS, Linux).
+
+🔑 Fill logins
+• A Vaultkin menu in the login field, or the toolbar window.
+• Offers only logins saved for the site you are on.
+• A login saved for another address of the same site fills only after a second click.
+• In Firefox, logins are filled from the toolbar window.
+
+💾 Save logins
+• After you sign in, offers to save a new or changed password in the desktop app.
+• You choose: Save, Update, or Never for this site.
+
+⏱️ One-time codes and new passwords
+• Shows the current one-time code (TOTP) for the site, with a copy button.
+• Suggests a strong password on sign-up forms.
+
+🖥️ Toolbar window
+• Light and dark themes, copy buttons and full keyboard use.
+• English and Hebrew.
+• A connection check that shows which step does not work.
+
+🔗 Setup
+• Install the Vaultkin desktop app.
+• In the app, open Settings → Browser extension and turn on your browser.
+• Click Connect in the extension and confirm the same code in both.
+
+🔒 Privacy
+• No account, no cloud, no tracking, no ads.
+• The extension talks only to the Vaultkin app on your computer, through the browser's native messaging. It has no network access of its own.
+• The extension keeps no copy of your logins. A password is sent for one fill, after you pick it.
+• Nothing is sent to Solvaris or to any server.
+• Free and open source (GPL-3.0). Built with the help of AI and reviewed by the developer.
+
+✨ New in 0.9.0
+• Fill a login from a menu in the login field, or from the toolbar window.
+• After you sign in, save a new or changed password to the desktop app.
+• One-time codes, and strong passwords for sign-up forms.
+• A new toolbar window and a connection check.
+
+🌐 Links
+• Vaultkin page: https://solvaris-website.pages.dev/projects/vaultkin/
+• Solvaris: https://solvaris-website.pages.dev/
+• Privacy policy: https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
+• Support and bug reports: https://github.com/solvaris-studio/vaultkin/issues
+• Source code: https://github.com/solvaris-studio/vaultkin
+
+☕ Support the project
+• Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris

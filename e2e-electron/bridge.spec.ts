@@ -12,6 +12,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { spawn, type ChildProcessWithoutNullStreams } from "child_process";
+import { randomUUID } from "crypto";
 import { createRequire } from "module";
 import fs from "fs";
 import os from "os";
@@ -22,6 +23,7 @@ import {
   exportPublicKey,
   generateIdentity,
   pairingCode,
+  pairingCommit,
   type SealedMessage,
 } from "../src/core/bridge/session";
 
@@ -104,6 +106,35 @@ class FakeBrowser {
   }
 }
 
+/** Seal one request with a fresh id. */
+async function ask(b: FakeBrowser, s: BridgeSession, body: Record<string, unknown>) {
+  const id = randomUUID();
+  b.send({ t: "sealed", m: await s.seal({ ...body, id }) });
+  return id;
+}
+/** The answer to the only open request, checked against it. */
+async function answer(b: FakeBrowser, s: BridgeSession, id: string) {
+  const r = (await s.open((await b.next()).m!)) as Record<string, unknown>;
+  expect(r.id).toBe(id);
+  const rest = { ...r };
+  delete rest.id;
+  delete rest.op;
+  return rest;
+}
+/** Commit and reveal; returns the code and the id of the waiting request. */
+async function startPairing(
+  b: FakeBrowser,
+  s: BridgeSession,
+  keys: { appPub: string; extPub: string },
+  origin: string,
+) {
+  const nonce = connectionNonce();
+  const commit = await pairingCommit(keys, nonce);
+  const c = await answer(b, s, await ask(b, s, { op: "pair-commit", commit }));
+  const code = await pairingCode(keys, origin, { extension: nonce, app: c.nonce as string });
+  return { code, id: await ask(b, s, { op: "pair-reveal", nonce }) };
+}
+
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async () => {
@@ -131,8 +162,8 @@ test("a locked vault answers hello with locked", async () => {
   // First run: no vault yet → still "locked" from the bridge's point of view.
   const ext = await generateIdentity();
   const b = new FakeBrowser(EXT_ORIGIN);
-  b.send({ t: "hello", pub: await exportPublicKey(ext.publicKey), nonce: connectionNonce() });
-  expect(await b.next()).toEqual({ t: "hello", locked: true });
+  b.send({ t: "hello", v: 2, pub: await exportPublicKey(ext.publicKey), nonce: connectionNonce() });
+  expect(await b.next()).toEqual({ t: "hello", v: 2, locked: true });
   b.kill();
 });
 
@@ -155,80 +186,85 @@ test("pair with numeric comparison, then fetch only this site's credentials", as
   const extPub = await exportPublicKey(ext.publicKey);
   const extNonce = connectionNonce();
   const b = new FakeBrowser(EXT_ORIGIN);
-  b.send({ t: "hello", pub: extPub, nonce: extNonce });
+  b.send({ t: "hello", v: 2, pub: extPub, nonce: extNonce });
   const hello = await b.next();
-  expect(hello).toMatchObject({ t: "hello", locked: false, paired: false });
+  expect(hello).toMatchObject({ t: "hello", locked: false });
 
   // Not paired yet: sealed requests are refused.
   const session = await BridgeSession.establish(ext, extPub, hello.pub!, "extension", {
     extension: extNonce,
     app: hello.nonce!,
   });
-  b.send({ t: "sealed", m: await session.seal({ op: "status" }) });
-  expect(await b.next()).toEqual({ t: "error", code: "not-paired" });
+  const url = "https://github.com/login";
+  expect(await answer(b, session, await ask(b, session, { op: "list-for-site", url }))).toEqual({
+    ok: false,
+    error: "not-paired",
+  });
 
   // Pairing: the app shows a code; it must equal the one the extension computes.
-  b.send({ t: "pair-request" });
+  const pairing = await startPairing(b, session, { appPub: hello.pub!, extPub }, EXT_ORIGIN);
   const dialog = win.getByRole("alertdialog");
   await expect(dialog).toBeVisible();
   const shown = (await dialog.locator("p.font-mono").innerText()).replace(/\s/g, "");
-  expect(shown).toBe(await pairingCode(hello.pub!, extPub, EXT_ORIGIN));
+  expect(shown).toBe(pairing.code);
   await dialog.getByRole("button", { name: /codes match/i }).click();
-  expect(await b.next()).toEqual({ t: "pair-result", ok: true });
+  expect(await answer(b, session, pairing.id)).toEqual({ ok: true });
 
-  // Sealed: credentials for github.com, nothing for another site.
-  b.send({
-    t: "sealed",
-    m: await session.seal({ op: "credentials-for-url", url: "https://github.com/login" }),
+  // A list without secrets for github.com, nothing for another site.
+  const list = await answer(b, session, await ask(b, session, { op: "list-for-site", url }));
+  expect(list).toEqual({
+    ok: true,
+    logins: [
+      {
+        id: expect.any(String),
+        title: "GitHub",
+        username: "octo",
+        site: "github.com",
+        hasTotp: false,
+        exactHost: true,
+      },
+    ],
   });
-  const res = (await session.open((await b.next()).m!)) as {
-    ok: boolean;
-    credentials: Array<Record<string, unknown>>;
-  };
-  expect(res.ok).toBe(true);
-  expect(res.credentials).toHaveLength(1);
-  expect(res.credentials[0]).toMatchObject({
-    title: "GitHub",
+  const entry = (list.logins as Array<{ id: string }>)[0].id;
+  const reveal = (page: string) => ({
+    op: "reveal-for-fill",
+    url: page,
+    entry,
+    confirmed: true,
+  });
+  expect(await answer(b, session, await ask(b, session, reveal(url)))).toEqual({
+    ok: true,
     username: "octo",
     password: "gh-secret-pw-123",
-    exactHost: true,
   });
-  expect(Object.keys(res.credentials[0]).sort()).toEqual([
-    "exactHost",
-    "hasTotp",
-    "id",
-    "password",
-    "title",
-    "url",
-    "username",
-  ]);
+  const evil = "https://github.com.evil.example/login";
+  expect(
+    await answer(b, session, await ask(b, session, { op: "list-for-site", url: evil })),
+  ).toEqual({ ok: true, logins: [] });
+  expect(await answer(b, session, await ask(b, session, reveal(evil)))).toEqual({
+    ok: false,
+    error: "not-found",
+  });
 
-  b.send({
-    t: "sealed",
-    m: await session.seal({
-      op: "credentials-for-url",
-      url: "https://github.com.evil.example/login",
-    }),
-  });
-  const other = (await session.open((await b.next()).m!)) as { credentials: unknown[] };
-  expect(other.credentials).toEqual([]);
+  // Copying goes through the app's own clipboard.
+  const copy = { op: "copy-secret", url, entry, confirmed: true, field: "password" };
+  expect(await answer(b, session, await ask(b, session, copy))).toEqual({ ok: true });
 
   // ── Passkeys: create, then sign in; the app asks every time ──────────────
   const origin = "https://login.example.com";
-  b.send({
-    t: "sealed",
-    m: await session.seal({
-      op: "passkey-create",
-      origin,
-      rpId: "example.com",
-      userHandle: "dXNlci0x",
-      userName: "octo@example.com",
-    }),
+  let pending: string;
+  pending = await ask(b, session, {
+    op: "passkey-create",
+    origin,
+    rpId: "login.example.com",
+    userHandle: "dXNlci0x",
+    userName: "octo@example.com",
+    exclude: [],
   });
   const pkDialog = win.getByRole("dialog", { name: /save a passkey/i });
   await expect(pkDialog).toBeVisible();
   await pkDialog.getByRole("button", { name: /save passkey/i }).click();
-  const created = (await session.open((await b.next()).m!)) as Record<string, string> & {
+  const created = (await answer(b, session, pending)) as Record<string, string> & {
     ok: boolean;
   };
   expect(created.ok).toBe(true);
@@ -237,21 +273,18 @@ test("pair with numeric comparison, then fetch only this site's credentials", as
   const clientData = Buffer.from(
     JSON.stringify({ type: "webauthn.get", challenge: "c2lnbi1pbg", origin, crossOrigin: false }),
   ).toString("base64url");
-  b.send({
-    t: "sealed",
-    m: await session.seal({
-      op: "passkey-get",
-      origin,
-      rpId: "example.com",
-      clientDataJSON: clientData,
-      allow: [],
-    }),
+  pending = await ask(b, session, {
+    op: "passkey-get",
+    origin,
+    rpId: "login.example.com",
+    clientDataJSON: clientData,
+    allow: [],
   });
   const getDialog = win.getByRole("dialog", { name: /sign in with a passkey/i });
   await expect(getDialog).toBeVisible();
   await expect(getDialog.getByText("octo@example.com")).toBeVisible();
   await getDialog.getByRole("button", { name: /^sign in$/i }).click();
-  const assertion = (await session.open((await b.next()).m!)) as Record<string, string> & {
+  const assertion = (await answer(b, session, pending)) as Record<string, string> & {
     ok: boolean;
   };
   expect(assertion).toMatchObject({
@@ -293,33 +326,29 @@ test("pair with numeric comparison, then fetch only this site's credentials", as
   ).toBe(true);
 
   // Refusals: RP ID not matching the page, client data naming another origin.
-  b.send({
-    t: "sealed",
-    m: await session.seal({
-      op: "passkey-create",
-      origin,
-      rpId: "evil.example",
-      userHandle: "eA",
-      userName: "x",
-    }),
+  pending = await ask(b, session, {
+    op: "passkey-create",
+    origin,
+    rpId: "evil.example",
+    userHandle: "eA",
+    userName: "x",
+    exclude: [],
   });
-  expect(await session.open((await b.next()).m!)).toEqual({ ok: false, error: "security" });
+  expect(await answer(b, session, pending)).toEqual({ ok: false, error: "security" });
   const forged = Buffer.from(
     JSON.stringify({ type: "webauthn.get", challenge: "eA", origin: "https://evil.example" }),
   ).toString("base64url");
-  b.send({
-    t: "sealed",
-    m: await session.seal({
-      op: "passkey-get",
-      origin,
-      rpId: "example.com",
-      clientDataJSON: forged,
-    }),
+  pending = await ask(b, session, {
+    op: "passkey-get",
+    origin,
+    rpId: "login.example.com",
+    clientDataJSON: forged,
+    allow: [],
   });
-  expect(await session.open((await b.next()).m!)).toEqual({ ok: false, error: "security" });
+  expect(await answer(b, session, pending)).toEqual({ ok: false, error: "security" });
 
   // A replayed frame drops the connection.
-  const replay = await session.seal({ op: "status" });
+  const replay = await session.seal({ op: "status", id: randomUUID() });
   b.send({ t: "sealed", m: replay });
   await session.open((await b.next()).m!);
   b.send({ t: "sealed", m: replay });
@@ -327,36 +356,52 @@ test("pair with numeric comparison, then fetch only this site's credentials", as
 });
 
 test("Firefox: the host reports the add-on id and pairing codes still match", async () => {
-  const FF_ID = "securevault@securevault.app";
+  const FF_ID = "{40652986-4543-48c0-97f0-dd0ae5279fb6}";
   const ext = await generateIdentity();
   const extPub = await exportPublicKey(ext.publicKey);
   const b = new FakeBrowser([String.raw`C:\fake\com.securevault.bridge.json`, FF_ID]);
-  b.send({ t: "hello", pub: extPub, nonce: connectionNonce() });
+  const extNonce = connectionNonce();
+  b.send({ t: "hello", v: 2, pub: extPub, nonce: extNonce });
   const hello = await b.next();
-  expect(hello).toMatchObject({ t: "hello", locked: false, paired: false });
-  b.send({ t: "pair-request" });
+  expect(hello).toMatchObject({ t: "hello", locked: false });
+  const session = await BridgeSession.establish(ext, extPub, hello.pub!, "extension", {
+    extension: extNonce,
+    app: hello.nonce!,
+  });
+  const origin = `moz-extension-id:${FF_ID}`;
+  const pairing = await startPairing(b, session, { appPub: hello.pub!, extPub }, origin);
   const dialog = win.getByRole("alertdialog");
   await expect(dialog).toContainText(`Firefox · ${FF_ID}`);
   const shown = (await dialog.locator("p.font-mono").innerText()).replace(/\s/g, "");
   // The extension computes the code with bridgeOrigin() = "moz-extension-id:<id>".
-  expect(shown).toBe(await pairingCode(hello.pub!, extPub, `moz-extension-id:${FF_ID}`));
+  expect(shown).toBe(pairing.code);
   await dialog.getByRole("button", { name: /reject/i }).click();
-  expect(await b.next()).toEqual({ t: "pair-result", ok: false });
+  expect(await answer(b, session, pairing.id)).toEqual({ ok: false, error: "rejected" });
   b.kill();
 });
 
 test("a different key for the same origin is not trusted; locking closes sessions", async () => {
   // Impostor: same origin, new key pair → not paired.
   const mallory = await generateIdentity();
+  const malloryPub = await exportPublicKey(mallory.publicKey);
+  const nonce = connectionNonce();
   const m = new FakeBrowser(EXT_ORIGIN);
-  m.send({ t: "hello", pub: await exportPublicKey(mallory.publicKey), nonce: connectionNonce() });
-  expect(await m.next()).toMatchObject({ t: "hello", locked: false, paired: false });
+  m.send({ t: "hello", v: 2, pub: malloryPub, nonce });
+  const hi = await m.next();
+  const s = await BridgeSession.establish(mallory, malloryPub, hi.pub!, "extension", {
+    extension: nonce,
+    app: hi.nonce!,
+  });
+  expect(await answer(m, s, await ask(m, s, { op: "status" }))).toEqual({
+    ok: true,
+    paired: false,
+  });
   m.kill();
 
   // Lock: an open connection is closed by the app.
   const ext = await generateIdentity();
   const b = new FakeBrowser(EXT_ORIGIN);
-  b.send({ t: "hello", pub: await exportPublicKey(ext.publicKey), nonce: connectionNonce() });
+  b.send({ t: "hello", v: 2, pub: await exportPublicKey(ext.publicKey), nonce: connectionNonce() });
   await b.next();
   await win.keyboard.press("Control+L");
   await expect.poll(() => b.closed, { timeout: 10_000 }).toBe(true);

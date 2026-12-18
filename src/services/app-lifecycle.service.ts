@@ -12,10 +12,8 @@ import { AttachmentStore } from "./attachment-store";
 import { SshAgentService } from "./ssh-agent.service";
 import { BreachService } from "./breach.service";
 import { HistoryService } from "./history.service";
-import { ExtensionBridge } from "./extension-bridge.service";
 import { BridgeService } from "./bridge.service";
 import { useSessionStore } from "../store/session.store";
-import { EXTENSION_ID_STORAGE_KEY } from "../constants";
 
 export const AppLifecycle = {
   async onUnlock(vault: VaultData, _keys: SessionKeys, autoLockMs: number): Promise<void> {
@@ -30,6 +28,8 @@ export const AppLifecycle = {
     void AttachmentStore.collectGarbage(referenced).catch(() => 0);
   },
   async onLock(): Promise<void> {
+    // First, without waiting: close every extension session (ADR 0007).
+    BridgeService.onLock();
     try {
       await AutosaveService.flushNow();
     } catch {
@@ -40,15 +40,7 @@ export const AppLifecycle = {
     void ClipboardService.clearNow();
     BreachService.clearCache();
     HistoryService.clear();
-    // Native-messaging bridge: close every extension session (ADR 0007).
-    BridgeService.onLock();
     // SSH agent: forget remembered approvals, refuse a pending one.
     SshAgentService.onLock();
-    // Tell the paired browser extension to drop its cached entries too —
-    // otherwise a locked main vault would leave plaintext credentials
-    // reachable in the extension for up to its own 5-minute idle timeout.
-    // No-ops if no extension is paired or we're not in a Chromium tab.
-    const extId = localStorage.getItem(EXTENSION_ID_STORAGE_KEY);
-    if (extId) ExtensionBridge.lock(extId);
   },
 };

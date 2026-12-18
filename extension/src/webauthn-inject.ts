@@ -89,6 +89,7 @@
       challenge: toB64u(pk.challenge),
       rpId: pk.rp.id ?? location.hostname,
       user: { id: toB64u(pk.user.id), name: pk.user.name, displayName: pk.user.displayName },
+      userVerification: pk.authenticatorSelection?.userVerification,
       exclude: (pk.excludeCredentials ?? []).map((c) => toB64u(c.id)),
     });
     if (!r) return native.create(options);
@@ -125,6 +126,7 @@
     const r = await ask("get", {
       challenge: toB64u(pk.challenge),
       rpId: pk.rpId ?? location.hostname,
+      userVerification: pk.userVerification,
       allow: (pk.allowCredentials ?? []).map((c) => toB64u(c.id)),
     });
     if (!r) return native.get(options);

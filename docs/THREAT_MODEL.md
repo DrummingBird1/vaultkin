@@ -22,8 +22,8 @@ bridge between them (ADR 0007), and optional WebDAV sync. Cryptography details a
 
 | STRIDE | Threat | Mitigation | Status |
 |---|---|---|---|
-| **S**poofing | A rogue local process pretends to be the browser extension | ECDH pairing confirmed by comparing a 6-digit code; the host reports the browser-supplied origin; replayed or unknown keys are rejected | Done (M3) |
-| S | A web page pretends to be the extension or the user | Overlay in a closed shadow root; `isTrusted` checks on clicks; autofill matches the exact host only; a second click is needed for another host or a cross-site frame | Done (M3) |
+| **S**poofing | A rogue local process pretends to be the browser extension | ECDH pairing confirmed by comparing a 6-digit code in both places; each side pins the other's key; the host reports the browser-supplied origin; replayed or unknown keys are rejected | Done (M3) |
+| S | A web page pretends to be the extension or the user | Overlay in a closed shadow root; `isTrusted` checks on clicks; the menu acts only while the browser reports it visible; autofill matches the exact host; a second click is needed for another subdomain or port or a cross-site frame | Partly: a page can't be fully ruled out |
 | **T**ampering | A modified vault file or sync blob | Encrypt-then-MAC (HMAC-SHA256); typed `VaultCorruptError` | Done |
 | T | Tampered app binary or ASAR | Electron fuses (ASAR integrity, only-load-from-ASAR) plus code signing | **Open** (release pipeline, M6) |
 | **R**epudiation | The user can't tell that duress fired | `sv_duress_triggered_at` marker, shown after the next unlock | Done |
@@ -35,7 +35,7 @@ bridge between them (ADR 0007), and optional WebDAV sync. Cryptography details a
 | I | Renderer navigated to a hostile page, or a `<webview>` attached | `will-navigate`, `will-redirect` and `will-attach-webview` are all blocked; external links open only for http(s) URLs | Done (M4) |
 | I | Clipboard history or cloud clipboard keeps copied passwords | Windows: copies carry `ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory=0` and `CanUploadToCloudClipboard=0` (written together with the text; if that can't be confirmed, the copy fails with a message instead of falling back to a plain one); auto-clear after 30 s and on lock, but only if the clipboard still holds our copy | Done (M4). macOS/Linux have no history API; there it is the clear only |
 | I | Plaintext WebDAV credentials in browser storage | Kept inside the encrypted vault (`settings.sync`); only readable while unlocked; legacy `sessionStorage` copy migrated and deleted; https-only | Done (M4) |
-| I | Plaintext cached in the extension | Data minimization; 5-minute idle wipe; wiped on lock | Done |
+| I | Plaintext cached in the extension | No login cache; one login sent after it is picked; a submitted login is kept up to 3 minutes and wiped on disconnect | Done |
 | I | Stolen remembered device key | Opt-in; OS keystore (DPAPI / Keychain), bound to the OS user; tied to the current master-password salt; expires 14 days after the last master-password unlock; Touch ID on macOS, Windows Hello on Windows | Done (M4). Windows: also wrapped under a Windows Hello signature when Hello is set up, so another process as the same user can't unwrap it with DPAPI alone; DPAPI only when Hello isn't set up |
 | E | Malware as the same user uses the SSH agent | Opt-in; per-user pipe/socket (0600 on Unix); nothing listed or signed while locked; every signature approved in the app (key name + remote account shown); approvals remembered ≤10 min per key, cleared on lock; keys never leave the renderer | Done (M5). Approval can't show the target host (not in the request) |
 | I | Attachment files read from disk | Per-file random AES-256-GCM key stored only inside the encrypted vault; attachment id as AAD (no swapping); SHA-256 checked after decrypt; wiped with the vault (incl. duress) | Done (M5) |

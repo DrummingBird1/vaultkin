@@ -4,7 +4,7 @@
  * the 6-digit code with the one in the extension popup; only a match should
  * be approved. Approving pins the extension's public key in the vault.
  */
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlugZap } from "lucide-react";
 import { Modal } from "../ui/Modal";
@@ -13,16 +13,25 @@ import { useUIStore } from "../../store/ui.store";
 import { BridgeService } from "../../services/bridge.service";
 import { describeExtensionOrigin } from "../../lib/browser-origin";
 
+/** So that a click meant for something else can't approve a prompt that just appeared. */
+const ACCEPT_DELAY_MS = 1_000;
+
 export function PairingDialog() {
   const { t } = useTranslation();
   const prompt = useUIStore((s) => s.pairingPrompt);
+  const [readyFor, setReadyFor] = useState<typeof prompt>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setReadyFor(prompt), ACCEPT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [prompt]);
   if (!prompt) return null;
+  const answer = (accept: boolean) => void BridgeService.resolvePairing(prompt, accept);
   const extId = describeExtensionOrigin(prompt.origin);
   const code = `${prompt.code.slice(0, 3)} ${prompt.code.slice(3)}`;
 
   return (
     <Modal
-      onClose={() => void BridgeService.resolvePairing(false)}
+      onClose={() => answer(false)}
       role="alertdialog"
       labelledBy="pair-title"
       describedBy="pair-body"
@@ -48,10 +57,8 @@ export function PairingDialog() {
         {t("bridge.pair.extension")}: {extId}
       </p>
       <div className="flex gap-3 justify-end">
-        <Button onClick={() => void BridgeService.resolvePairing(false)}>
-          {t("bridge.pair.reject")}
-        </Button>
-        <Button variant="primary" onClick={() => void BridgeService.resolvePairing(true)}>
+        <Button onClick={() => answer(false)}>{t("bridge.pair.reject")}</Button>
+        <Button variant="primary" disabled={readyFor !== prompt} onClick={() => answer(true)}>
           {t("bridge.pair.accept")}
         </Button>
       </div>

@@ -34,7 +34,17 @@ rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 // Static assets copied as-is.
-const staticEntries = ["manifest.json", "_locales", "icons", "popup/popup.html", "popup/popup.css"];
+const staticEntries = [
+  "manifest.json",
+  "_locales",
+  "icons",
+  "popup/popup.html",
+  "popup/popup.css",
+  "welcome/welcome.html",
+  "welcome/welcome.css",
+  "whatsnew/whatsnew.html",
+  "whatsnew/whatsnew.css",
+];
 for (const entry of staticEntries) {
   const from = path.join(srcDir, entry);
   const to = path.join(outDir, entry);
@@ -47,7 +57,7 @@ for (const entry of staticEntries) {
 }
 
 await build({
-  entryPoints: [path.join(srcDir, "src", "background.js")],
+  entryPoints: [path.join(srcDir, "src", "background.ts")],
   outfile: path.join(outDir, "src", "background.js"),
   bundle: true,
   format: "esm",
@@ -77,51 +87,40 @@ await build({
   sourcemap: true,
 });
 
-await build({
-  entryPoints: [path.join(srcDir, "popup", "popup.js")],
-  outfile: path.join(outDir, "popup", "popup.js"),
-  bundle: true,
-  format: "iife",
-  target: "chrome110",
-  minify: true,
-  sourcemap: true,
-});
+for (const page of ["popup", "welcome", "whatsnew"])
+  await build({
+    entryPoints: [path.join(srcDir, page, `${page}.js`)],
+    outfile: path.join(outDir, page, `${page}.js`),
+    bundle: true,
+    format: "iife",
+    target: "chrome110",
+    minify: true,
+    sourcemap: true,
+  });
 
 console.log(`Extension bundled to ${path.relative(root, outDir)}/`);
 
-// ── Release mode (`--release`): store packages carry no dev hosts ─────────
-// externally_connectable only exists for the dev web build on localhost; the
-// desktop app talks to the extension over native messaging (ADR 0007).
-const RELEASE = process.argv.includes("--release");
-if (RELEASE) {
-  const mPath = path.join(outDir, "manifest.json");
-  const m = JSON.parse(readFileSync(mPath, "utf8"));
-  delete m.externally_connectable;
-  if (m.content_security_policy?.extension_pages)
-    m.content_security_policy.extension_pages = m.content_security_policy.extension_pages.replace(
-      / ?http:\/\/localhost:5173/g,
-      "",
-    );
-  writeFileSync(mPath, JSON.stringify(m, null, 2));
-  console.log("Release manifest: dev hosts removed");
-}
+// `--release` is accepted for the store packages; they are the same build.
 
 // ── Firefox package ─────────────────────────────────────────────────────────
 // Same bundles; the manifest differs: background scripts instead of a service
-// worker, a fixed add-on id (native messaging allows it by id), no
-// externally_connectable (unsupported), MAIN-world content scripts need 128+.
-export const FIREFOX_ID = "securevault@securevault.app";
+// worker and a fixed add-on id (native messaging allows it by id).
+export const FIREFOX_ID = "{40652986-4543-48c0-97f0-dd0ae5279fb6}";
 const ffDir = path.join(root, "dist", "extension-firefox");
 rmSync(ffDir, { recursive: true, force: true });
 cpSync(outDir, ffDir, { recursive: true });
 const ff = JSON.parse(readFileSync(path.join(outDir, "manifest.json"), "utf8"));
+delete ff.minimum_chrome_version;
 ff.background = { scripts: [ff.background.service_worker], type: "module" };
-delete ff.externally_connectable;
-ff.browser_specific_settings = { gecko: { id: FIREFOX_ID, strict_min_version: "128.0" } };
-if (ff.content_security_policy?.extension_pages)
-  ff.content_security_policy.extension_pages = ff.content_security_policy.extension_pages.replace(
-    / ?http:\/\/localhost:5173/g,
-    "",
-  );
+// Firefox asks every new add-on to declare what data it sends away
+// (data_collection_permissions, Firefox 140+). Logins go only to the desktop
+// app on this computer, through native messaging; nothing goes to a server.
+ff.browser_specific_settings = {
+  gecko: {
+    id: FIREFOX_ID,
+    strict_min_version: "140.0",
+    data_collection_permissions: { required: ["none"] },
+  },
+};
 writeFileSync(path.join(ffDir, "manifest.json"), JSON.stringify(ff, null, 2));
 console.log(`Firefox package in ${path.relative(root, ffDir)}/`);

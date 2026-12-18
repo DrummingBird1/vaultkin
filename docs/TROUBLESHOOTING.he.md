@@ -99,9 +99,9 @@ pnpm install --frozen-lockfile
 ### Checklist
 1. האפליקציה פתוחה וה-vault לא נעול.
 2. ה-extension מותקן ומופעל (`chrome://extensions/`).
-3. ה-Extension ID נכון ב-Settings → Browser extension, ולחצת **Set up browser connection**.
+3. הדפדפן שלך מופעל ב-Settings → Browser extension. אם כתוב שם שהחיבור פגום, לחץ **Repair**.
+   בחלון ה-extension, **Check the connection** מראה איזה שלב נכשל.
 4. לחצת **Connect** בחלון ה-extension ואישרת באפליקציה.
-5. בגרסת הדפדפן: שלחת שוב **Send entries to extension** (העותק נמחק אחרי 5 דקות חוסר פעילות).
 
 ### Debug
 `chrome://extensions/` → Vaultkin → "Service worker" → Console.

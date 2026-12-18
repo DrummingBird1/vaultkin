@@ -49,7 +49,7 @@ securevault/
 │   ├── App.tsx
 │   ├── core/                                 # crypto engine, vault serializer, password/TOTP logic — no React/DOM deps
 │   ├── store/                                # Zustand stores (session, vault, ui, totp) + store/index.ts lifecycle glue
-│   ├── services/                             # storage, sync, duress, biometric, extension-bridge, breach, ...
+│   ├── services/                             # storage, sync, duress, biometric, bridge, breach, ...
 │   ├── components/{modals,vault,layout}/     # *.modal.tsx, vault views (grid/list/service), app shell
 │   ├── hooks/
 │   ├── pages/                                # *.page.tsx — Vault, Unlock, Authenticator, Generator, Health, Settings
@@ -72,12 +72,12 @@ Load-bearing for the zero-knowledge model. Breaking them is a security regressio
 1. **Master password never leaves the device.** No telemetry, no error reports include vault content. The HIBP check sends 5 hex chars of a SHA-1 hash, nothing more.
 2. **Crypto types in one place** — `src/core/vault/vault-types.ts` is the single source of truth for `KdfParams`, `SessionKeys`, `VaultPayload`, `wipeSessionKeys`, `createDefaultVaultData`. Both `engine.ts` and `serializer.ts` import from there.
 3. **`serializer.ts` is the public façade.** Outside `core/`, code calls `createVault` / `openVault` / `reEncryptVault` / `changeMasterPassword` from `serializer.ts`. It does not poke at the engine's raw `Uint8Array` key API.
-4. **Memory hygiene on lock.** `BreachService._cache`, `HistoryService.versions`, SSH-agent approvals (`SshAgentService.onLock`), the clipboard (`ClipboardService.clearNow`), and the paired browser extension's cache (via `ExtensionBridge.lock`) **must** be cleared in `AppLifecycle.onLock`. Adding a new in-memory cache holding plaintext-derived data? Wire it into lock teardown.
+4. **Memory hygiene on lock.** `BreachService._cache`, `HistoryService.versions`, SSH-agent approvals (`SshAgentService.onLock`), the clipboard (`ClipboardService.clearNow`), and browser extension connections (`BridgeService.onLock`) **must** be cleared in `AppLifecycle.onLock`. Adding a new in-memory cache holding plaintext-derived data? Wire it into lock teardown.
 5. **`ErrorBoundary` wraps the whole tree.** Crashes must not leak a blank screen.
 6. **Password strength API.** Exported function is `analyzeStrength(...)`, entropy field is `effectiveEntropy`. `analyzePassword` is kept only as a documented backward-compat alias — don't add new callers of it, and don't reintroduce `.entropy`-only callers.
 7. **`lockApplication` reasons.** Valid `LockReason`: `"manual"`, `"inactivity"`, `"duress"`. Not `"system"`.
 8. **Electron sandbox.** `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, CSP `default-src 'self'` (injected at build by `sv-csp` in `config/vite.config.ts`), navigation/webview blocked, all permission requests denied, content protection on. Don't loosen.
-9. **Browser extension data minimization.** `ExtensionBridge` sends only `{id, title, url, username, password, totpSecret}`. Cache auto-wipes after 5 min idle. Autofill enforces strict domain match; generous match is only used for "what entries belong to this site".
+9. **Browser extension data minimization.** Lists sent to the extension carry no secrets; a password or code is sent for one login, after the user picked it. The extension keeps no login cache. Every site decision goes through `src/core/site/match.ts` (exact host; other subdomains only after a confirming click), never `grouping.ts`. See ADR 0008.
 10. **Duress password.** Stored as a salted Argon2id hash (`argon2id$<salt>$<hex>`) in `localStorage` under `sv_duress_hash`; legacy unsalted SHA-256 is only read, never written. Constant-time comparison.
 11. **Password generator RNG buffer.** `crypto.getRandomValues(buf)` must be called immediately after allocating the buffer in `generatePassword`/`randomWordIndices`, not only inside the "buffer exhausted" refill check — see the comment in `src/core/password/generator.ts` for the exact regression this guards against.
 12. **Autosave flush before lock clears state.** `lockApplication` must call `AutosaveService.flushNow()` before `setVault(null)` — a pending debounced edit would otherwise be silently discarded.

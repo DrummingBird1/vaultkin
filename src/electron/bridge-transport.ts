@@ -20,6 +20,8 @@ import * as fs from "fs";
 
 export const HOST_NAME = "com.securevault.bridge";
 const MAX_FRAME = 1024 * 1024;
+const MAX_CONNECTIONS = 32;
+const HELLO_TIMEOUT_MS = 10_000;
 
 /**
  * Per-OS-user socket, computable by both the app and the standalone host
@@ -104,10 +106,12 @@ export function startBridgeServer(socketPath: string, handlers: BridgeConnection
   let nextId = 1;
 
   const server = net.createServer((sock) => {
+    if (conns.size >= MAX_CONNECTIONS) return void sock.destroy();
     const id = nextId++;
     const dec = new Decoder();
     let origin: string | null = null;
     conns.set(id, sock);
+    const noHello = setTimeout(() => sock.destroy(), HELLO_TIMEOUT_MS);
     sock.on("data", (chunk: Buffer) => {
       let msgs: unknown[];
       try {
@@ -121,12 +125,14 @@ export function startBridgeServer(socketPath: string, handlers: BridgeConnection
           const hello = m as { t?: unknown; origin?: unknown };
           if (hello?.t !== "relay-hello" || typeof hello.origin !== "string") return sock.destroy();
           origin = hello.origin;
+          clearTimeout(noHello);
           continue;
         }
         handlers.onFrame(id, origin, m);
       }
     });
     const done = () => {
+      clearTimeout(noHello);
       if (conns.delete(id)) handlers.onClose(id);
     };
     sock.on("close", done);

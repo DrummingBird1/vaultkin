@@ -229,14 +229,22 @@ A second password you set up. If someone forces you to open the vault, you type 
 Firefox 128+: see [extension/README.md](../extension/README.md).
 
 ### Connecting to the desktop app
-1. In Vaultkin: **Settings → Browser extension**, paste the Extension ID.
-2. Click **Set up browser connection**.
-3. Open the extension popup and click **Connect**.
+1. In Vaultkin: **Settings → Browser extension**, paste the Extension ID (only for development builds; Firefox doesn't need it).
+2. Click **Turn on** next to your browser.
+3. On the extension's welcome page, or in its popup, click **Connect**.
 4. Approve in the app only if the 6-digit code matches on both sides.
 
-The web build (no desktop app) has **Send entries to extension** instead: an in-memory copy that is erased after 5 minutes idle.
+If it doesn't connect, click **Check the connection** in the popup. It shows which step fails and what to do.
+
+### Filling and saving
+- Click the Vaultkin button in a login field, or press **Alt+↓** in it. To hide that button, turn it off under the popup's settings icon. **Ctrl+Shift+L** opens the popup; you can change that shortcut in the browser's extension settings.
+- On a sign-up form the menu also offers a strong password. The app keeps it for 30 days under **Settings → Browser extension**, until you save it in a login.
+- After an update, the extension opens a "What's new" page, and the popup shows a short summary until you close it. **What's new** stays under the popup's settings icon, next to links to the Solvaris site and to the donation pages (Ko-fi, Buy Me a Coffee, Patreon).
+- After you submit a login, Vaultkin asks whether to save it. A **+** on the toolbar button means the question is waiting in the popup. In Firefox it is always there.
+- **Never for this site** stops the question for new logins on that site. Undo it under **Settings → Browser extension**.
 
 ### Security
+- The extension runs on websites only after you connect it.
 - The extension cannot decrypt the vault on its own.
 - The desktop connection is end-to-end encrypted, and the extension receives only the logins for the current site.
 

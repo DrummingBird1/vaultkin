@@ -4,23 +4,26 @@
  * runs unchanged in the app renderer, the extension service worker and tests.
  *
  *  - Identity: ECDH P-256 key pair per side.
- *  - Pairing code: 6 digits from SHA-256(sorted public keys ‖ origin), shown on
- *    both sides for the user to compare (numeric comparison).
+ *  - Pairing code: 6 digits, shown on both sides for the user to compare. The
+ *    extension commits to a random nonce before it sees the app's nonce and
+ *    reveals it afterwards, so nothing in between can search for a key or a
+ *    nonce that produces a chosen code.
  *  - Session key: ECDH → HKDF-SHA-256(salt = sorted public keys,
- *    info = "securevault-bridge-v1") → AES-256-GCM.
- *  - Messages: random 96-bit IV, AAD = "sv1|<direction>|<counter>". The
+ *    info = "securevault-bridge-v2") → AES-256-GCM.
+ *  - Messages: random 96-bit IV, AAD = "sv2|<direction>|<counter>". The
  *    receiver requires counter > last seen counter for that direction, so
  *    replayed, reordered or reflected messages are rejected.
+ *    Messages are sealed and opened one at a time, in order.
  */
 import { base64ToBytes, bytesToBase64 } from "../crypto/encoding";
 
-const INFO = new TextEncoder().encode("securevault-bridge-v1");
+const INFO = new TextEncoder().encode("securevault-bridge-v2");
 const ECDH = { name: "ECDH", namedCurve: "P-256" } as const;
 
 export type Direction = "to-app" | "to-ext";
 
 export interface SealedMessage {
-  v: 1;
+  v: 2;
   dir: Direction;
   n: number;
   iv: string;
@@ -65,21 +68,54 @@ export function connectionNonce(): string {
   return bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-/** Same 6 digits on both sides iff both saw the same two public keys and origin. */
-export async function pairingCode(pubA: string, pubB: string, origin: string): Promise<string> {
-  const keys = sortedConcat(pubA, pubB);
-  const o = new TextEncoder().encode(origin);
-  const data = new Uint8Array(keys.length + o.length);
-  data.set(keys);
-  data.set(o, keys.length);
-  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", data));
-  const n = new DataView(h.buffer).getUint32(0) % 1_000_000;
-  return n.toString().padStart(6, "0");
+async function digest(...parts: string[]): Promise<Uint8Array<ArrayBuffer>> {
+  // JSON keeps the boundaries between the parts unambiguous.
+  const data = new TextEncoder().encode(JSON.stringify(parts));
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+}
+
+export interface PairingKeys {
+  appPub: string;
+  extPub: string;
+}
+
+/** Sent by the extension before it learns the app's nonce. */
+export async function pairingCommit(keys: PairingKeys, extNonce: string): Promise<string> {
+  return bytesToBase64(await digest("sv-pair-commit", keys.extPub, keys.appPub, extNonce));
+}
+
+/** Same 6 digits on both sides iff both saw the same keys, origin and nonces. */
+export async function pairingCode(
+  keys: PairingKeys,
+  origin: string,
+  nonces: { extension: string; app: string },
+): Promise<string> {
+  const h = await digest(
+    "sv-pair-code",
+    keys.extPub,
+    keys.appPub,
+    origin,
+    nonces.extension,
+    nonces.app,
+  );
+  return (new DataView(h.buffer).getUint32(0) % 1_000_000).toString().padStart(6, "0");
+}
+
+/** Runs async jobs one after the other, in call order. */
+function serial() {
+  let tail: Promise<unknown> = Promise.resolve();
+  return <T>(job: () => Promise<T>): Promise<T> => {
+    const result = tail.then(job);
+    tail = result.catch(() => undefined);
+    return result;
+  };
 }
 
 export class BridgeSession {
   private sendCounter = 0;
   private lastRecv = 0;
+  private readonly sendInOrder = serial();
+  private readonly openInOrder = serial();
 
   private constructor(
     private readonly key: CryptoKey,
@@ -126,10 +162,14 @@ export class BridgeSession {
   }
 
   private aad(dir: Direction, n: number): Uint8Array<ArrayBuffer> {
-    return new TextEncoder().encode(`sv1|${dir}|${n}`);
+    return new TextEncoder().encode(`sv2|${dir}|${n}`);
   }
 
-  async seal(payload: unknown): Promise<SealedMessage> {
+  seal(payload: unknown): Promise<SealedMessage> {
+    return this.sendInOrder(() => this.sealNext(payload));
+  }
+
+  private async sealNext(payload: unknown): Promise<SealedMessage> {
     const n = ++this.sendCounter;
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = await crypto.subtle.encrypt(
@@ -138,7 +178,7 @@ export class BridgeSession {
       new TextEncoder().encode(JSON.stringify(payload)),
     );
     return {
-      v: 1,
+      v: 2,
       dir: this.sendDir,
       n,
       iv: bytesToBase64(iv),
@@ -147,9 +187,13 @@ export class BridgeSession {
   }
 
   /** Throws on tampering, wrong direction, or a counter that isn't fresh. */
-  async open(msg: SealedMessage): Promise<unknown> {
+  open(msg: SealedMessage): Promise<unknown> {
+    return this.openInOrder(() => this.openNext(msg));
+  }
+
+  private async openNext(msg: SealedMessage): Promise<unknown> {
     const recvDir: Direction = this.sendDir === "to-ext" ? "to-app" : "to-ext";
-    if (!msg || msg.v !== 1 || msg.dir !== recvDir) throw new Error("Bad message");
+    if (!msg || msg.v !== 2 || msg.dir !== recvDir) throw new Error("Bad message");
     if (!Number.isSafeInteger(msg.n) || msg.n <= this.lastRecv) throw new Error("Replayed message");
     const plain = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: base64ToBytes(msg.iv), additionalData: this.aad(msg.dir, msg.n) },

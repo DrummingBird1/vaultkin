@@ -20,7 +20,7 @@ import * as fs from "fs";
 import { mainLog } from "./logger";
 import { wireUpdater, checkForUpdates, downloadUpdate, quitAndInstall } from "./update.service";
 import { bridgeSocketPath, startBridgeServer } from "./bridge-transport";
-import { installNativeHost } from "./bridge-install";
+import { createInstaller } from "./bridge-host-path";
 import * as deviceUnlock from "./device-unlock";
 import * as folderSync from "./folder-sync";
 import { clearSecret, writeSecret } from "./secure-clipboard";
@@ -247,11 +247,15 @@ function startApp(): void {
     if (!fromMainWindow(event) || typeof connId !== "number") return;
     bridge?.close(connId);
   });
-  ipcMain.handle("sv-bridge-install", async (event, ids: unknown) => {
+  const installer = createInstaller();
+  ipcMain.handle("sv-bridge-browsers", (event) => {
     if (!fromMainWindow(event)) throw new Error("Not allowed");
-    if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string"))
-      throw new Error("Bad input");
-    return installNativeHost(ids as string[]);
+    return installer.status();
+  });
+  ipcMain.handle("sv-bridge-set-browser", (event, id: unknown, on: unknown, devId: unknown) => {
+    if (!fromMainWindow(event)) throw new Error("Not allowed");
+    if (typeof id !== "string" || typeof on !== "boolean") throw new Error("Bad input");
+    return installer.setBrowser(id, on, typeof devId === "string" ? devId : undefined);
   });
 
   // ── SSH agent (opt-in; keys + approval live in the renderer) ──────────
@@ -398,7 +402,11 @@ function startApp(): void {
     createWindow();
     // The browser extension is not published yet (src/features.ts), so the
     // bridge server runs only when asked for (E2E, extension development).
-    if (process.env.SV_BROWSER_EXTENSION === "1")
+    if (process.env.SV_BROWSER_EXTENSION === "1") {
+      installer.repair().then(
+        (fixed) => fixed.length && mainLog.info("browser connection repaired", { fixed }),
+        (err: Error) => mainLog.warn("browser connection repair failed", { message: err.message }),
+      );
       try {
         bridge = startBridgeServer(bridgeSocketPath(), {
           onFrame: (connId, origin, msg) =>
@@ -408,6 +416,7 @@ function startApp(): void {
       } catch (err) {
         mainLog.warn("bridge server failed to start", { message: (err as Error).message });
       }
+    }
     const ok = globalShortcut.register(QUICK_ACCESS_ACCELERATOR, quickAccess);
     mainLog.info("quick access hotkey", { accelerator: QUICK_ACCESS_ACCELERATOR, registered: ok });
   });

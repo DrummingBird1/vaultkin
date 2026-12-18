@@ -25,6 +25,7 @@ existing ADR.
 | [0005](0005-hash-routing.md) | Typed hash routing on the UI store instead of a router library | Accepted |
 | [0006](0006-quick-access-in-main-window.md) | Quick Access reuses the main window instead of a second window | Accepted |
 | [0007](0007-native-messaging-bridge.md) | Browser extension ↔ desktop app over native messaging, end-to-end encrypted | Accepted |
+| [0008](0008-bridge-protocol-2.md) | Bridge protocol 2: request ids, two-way pairing, strict site matching | Accepted |
 
 ## Numbering
 

@@ -3,7 +3,7 @@
     "message": "Vaultkin"
   },
   "extDescription": {
-    "message": "Autofill logins, one-time codes and passkeys from your Vaultkin desktop app."
+    "message": "Autofill logins and one-time codes from your Vaultkin desktop app."
   },
   "openMenu": {
     "message": "Vaultkin: show logins for this site"
@@ -80,13 +80,10 @@
     "message": "No logins saved for this site."
   },
   "popupLockedTitle": {
-    "message": "Vaultkin is locked."
-  },
-  "popupLockedHint": {
-    "message": "Unlock the Vaultkin app to fill logins."
+    "message": "Vaultkin is locked. Unlock the app to fill logins."
   },
   "popupNotInstalled": {
-    "message": "The Vaultkin app isn't connected to this browser yet. In the app: Settings → Browser extension → Set up browser connection."
+    "message": "This browser isn't turned on in Vaultkin. In the app, open Settings → Browser extension and turn it on."
   },
   "popupAppNotRunning": {
     "message": "Open the Vaultkin desktop app to fill logins."
@@ -104,7 +101,7 @@
     "message": "The app rejected the connection."
   },
   "popupPairing": {
-    "message": "Check that the Vaultkin app shows this code, then approve it there."
+    "message": "Does the Vaultkin app show this code? If it does, approve it in both places. If the app shows nothing or another code, don't."
   },
   "popupRetry": {
     "message": "Retry"
@@ -127,13 +124,257 @@
   "fill": {
     "message": "Fill on this page"
   },
-  "clearCache": {
-    "message": "Clear cached entries"
-  },
   "untitled": {
     "message": "(untitled)"
   },
   "moreFromSolvaris": {
     "message": "More from Solvaris"
+  },
+  "lockApp": {
+    "message": "Lock Vaultkin"
+  },
+  "popupCodesMatch": {
+    "message": "The codes match"
+  },
+  "popupWaitingForApp": {
+    "message": "Now approve this code in the Vaultkin app."
+  },
+  "popupExpired": {
+    "message": "The code expired after one minute."
+  },
+  "popupUpdateApp": {
+    "message": "Update the Vaultkin app to use this version of the extension."
+  },
+  "popupUpdateExtension": {
+    "message": "Update this extension to use it with your Vaultkin app."
+  },
+  "popupAppChanged": {
+    "message": "This is not the vault this browser was connected to. If you didn't change or restore your vault, don't continue."
+  },
+  "popupForget": {
+    "message": "Connect to this vault"
+  },
+  "savedFor": {
+    "message": "Saved for $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "fillOtherSite": {
+    "message": "This login was saved for $HOST$, not for this address. Fill it here anyway?",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "Copied. Vaultkin clears it in 30 seconds."
+  },
+  "copyFailed": {
+    "message": "Not copied. Try again."
+  },
+  "fillFailed": {
+    "message": "No login field found on this page."
+  },
+  "notSeen": {
+    "message": "Not filled: the page may be covering this menu. Wait a moment and try again, or fill from the Vaultkin button in the browser toolbar."
+  },
+  "notSeenSave": {
+    "message": "Not saved: the page may be covering this message. Wait a moment and try again, or save from the Vaultkin button in the browser toolbar."
+  },
+  "popupCodesDiffer": {
+    "message": "The codes are different"
+  },
+  "popupWait": {
+    "message": "Too many attempts to connect. Wait a minute and try again. If you made none, another program on this computer may be trying to connect."
+  },
+  "saveFailed": {
+    "message": "Not saved. Check that Vaultkin is open and unlocked, then try again."
+  },
+  "useToolbar": {
+    "message": "To fill here, use the Vaultkin button in the browser toolbar."
+  },
+  "popupCancelled": {
+    "message": "Not connected. If you already approved it in Vaultkin, remove the new browser there: Settings → Browser extension."
+  },
+  "welcomeTitle": {
+    "message": "The extension is the remote. Your vault is in the app."
+  },
+  "welcomeIntro": {
+    "message": "Vaultkin keeps your logins in a desktop app on this computer. The extension asks the app for the login you pick and fills it in. It keeps no copy."
+  },
+  "welcomeBeta": {
+    "message": "This is a beta. Keep a backup of your vault, and don't make it the only place for logins you can't lose."
+  },
+  "welcomeSteps": {
+    "message": "Set it up"
+  },
+  "welcomeStep1": {
+    "message": "Install the Vaultkin desktop app."
+  },
+  "welcomeDownload": {
+    "message": "Download from GitHub"
+  },
+  "welcomeVerify": {
+    "message": "The installers are not code-signed yet. Compare the file's SHA-256 with SHA256SUMS.txt on the same page."
+  },
+  "welcomeStep2": {
+    "message": "In the app: Settings → Browser extension, and turn on this browser."
+  },
+  "welcomeStep3": {
+    "message": "Click Connect below. Approve only if the app shows the same code."
+  },
+  "checkTitle": {
+    "message": "Connection check"
+  },
+  "checkHost": {
+    "message": "Browser turned on in Vaultkin"
+  },
+  "checkApp": {
+    "message": "Vaultkin app is open"
+  },
+  "checkVersion": {
+    "message": "App and extension versions fit"
+  },
+  "checkVault": {
+    "message": "Vault is unlocked"
+  },
+  "checkPaired": {
+    "message": "This browser is connected"
+  },
+  "checkOk": {
+    "message": "OK"
+  },
+  "checkFail": {
+    "message": "Needs attention"
+  },
+  "checkUnknown": {
+    "message": "Not checked yet"
+  },
+  "checkAllGood": {
+    "message": "Everything works. Open a sign-in page and click the Vaultkin button in a field."
+  },
+  "checkCopy": {
+    "message": "Copy report"
+  },
+  "checkCopied": {
+    "message": "Copied. The report contains versions and the results above, nothing from your vault."
+  },
+  "popupCheck": {
+    "message": "Check the connection"
+  },
+  "popupHostFailed": {
+    "message": "Vaultkin's helper program didn't start. Restart the app; it repairs the connection by itself. If that doesn't help, turn the browser off and on again under Settings → Browser extension."
+  },
+  "neverHere": {
+    "message": "Never for this site"
+  },
+  "noCodes": {
+    "message": "No login for this site has one-time codes."
+  },
+  "strongPassword": {
+    "message": "Use a strong password"
+  },
+  "strongPasswordHint": {
+    "message": "Vaultkin offers to save it after you submit the form."
+  },
+  "hideFirst": {
+    "message": "The password in this field is visible. Hide it, then fill."
+  },
+  "popupSettings": {
+    "message": "Settings"
+  },
+  "settingInPage": {
+    "message": "Show the Vaultkin button in login fields"
+  },
+  "settingInPageHint": {
+    "message": "When off, fill from this window or with Alt+↓ in a field."
+  },
+  "settingShortcut": {
+    "message": "Open this window"
+  },
+  "popupNoLoginsHint": {
+    "message": "Sign in as usual and Vaultkin will offer to save the login."
+  },
+  "popupNoMatch": {
+    "message": "No login matches your search."
+  },
+  "whatsNewTitle": {
+    "message": "Vaultkin $VERSION$ “$NAME$”",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
+  "whatsNewIntro": {
+    "message": "The extension was updated. Here is what changed in this version."
+  },
+  "whatsNewAdded": {
+    "message": "New"
+  },
+  "whatsNewChanged": {
+    "message": "Changed"
+  },
+  "whatsNewFixed": {
+    "message": "Fixed"
+  },
+  "whatsNewHistory": {
+    "message": "Full version history"
+  },
+  "whatsNewOpen": {
+    "message": "What's new"
+  },
+  "whatsNewClose": {
+    "message": "Close the summary"
+  },
+  "supportIntro": {
+    "message": "Vaultkin is free. If it helps you, you can support its development:"
+  },
+  "linkKofi": {
+    "message": "Ko-fi"
+  },
+  "linkCoffee": {
+    "message": "Buy Me a Coffee"
+  },
+  "linkPatreon": {
+    "message": "Patreon"
+  },
+  "note1": {
+    "message": "Fill a login from a menu in the login field, or from the toolbar window."
+  },
+  "note2": {
+    "message": "After you sign in, save a new or changed password to the desktop app."
+  },
+  "note3": {
+    "message": "One-time codes, and strong passwords for sign-up forms."
+  },
+  "note4": {
+    "message": "A new toolbar window: light and dark themes, copy buttons, keyboard use."
+  },
+  "note5": {
+    "message": "A connection check that shows which step does not work."
+  },
+  "noteChanged1": {
+    "message": "Logins stay in the Vaultkin desktop app. The extension keeps no vault of its own."
+  },
+  "noteChanged2": {
+    "message": "Works in Chrome, Edge and Firefox. In Firefox, fill from the toolbar window."
+  },
+  "noteFixed1": {
+    "message": "Pairing with the desktop app and matching logins to sites are more reliable."
+  },
+  "lockFailed": {
+    "message": "Vaultkin did not lock. Lock it in the app."
+  },
+  "fillAgain": {
+    "message": "Choose Fill again to continue.",
+    "description": "After the fillOtherSite warning in the toolbar window."
   }
 }

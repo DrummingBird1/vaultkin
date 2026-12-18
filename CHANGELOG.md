@@ -1,9 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [Unreleased] — 1.0.0-beta.4, browser extension 0.9.0
+
+### Changed
+- Browser extension (in development, still off): new connection protocol with pairing confirmed in both the app and the browser, passwords sent only for the login you pick, copying through the app's protected clipboard, and stricter site matching. Browsers are turned on one by one in Settings, the extension has a welcome page with a connection check, and it runs on sites only after you connect it. It also handles two-step logins, codes split over several boxes and web components, offers a strong password on sign-up, can save from the popup (Firefox included), and has "never for this site". Browsers connected in development builds must be connected again. The web build's "Send entries to extension" is gone.
 
 ### Added
-- Browser extension: a "More from Solvaris" link at the bottom of the popup (English and Hebrew).
+- Browser extension 0.9.0: a redesigned popup with light and dark themes and clearer icons, and a setting that hides the button in login fields. After every update the extension opens a "What's new" page and the popup shows a short summary until it is closed. The popup's settings and the "What's new" page link to the Solvaris site and to Ko-fi, Buy Me a Coffee and Patreon (English and Hebrew).
+- Firefox: the extension declares that it collects no data (`data_collection_permissions`) and needs Firefox 140 or later.
 
 ### Fixed
 - Entry cards no longer overlap in grid view (cards with the 2FA badge were drawn under the next row), and list rows no longer overlap by a couple of pixels.

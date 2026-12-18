@@ -98,12 +98,13 @@ Your options:
 
 ## The browser extension does not see entries
 
+In the extension popup, click **Check the connection**: it names the step that fails and what to do. Or go through it by hand:
+
 ### Checklist
 1. The app is running and the vault is unlocked.
 2. The extension is installed and enabled (`chrome://extensions/`).
-3. The Extension ID is correct in Settings → Browser extension, and you clicked **Set up browser connection**.
+3. Your browser is on in Settings → Browser extension. If it says the connection is damaged, click **Repair**.
 4. You clicked **Connect** in the extension popup and approved it in the app.
-5. Web build only: send **Send entries to extension** again (the copy is erased after 5 minutes idle).
 
 ### Debug
 `chrome://extensions/` → Vaultkin → "Service worker" → Console.

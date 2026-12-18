@@ -1,6 +1,7 @@
 # 0007: Browser extension ↔ desktop app over native messaging, end-to-end encrypted
 
-**Status:** Accepted (2026-11-21)
+**Status:** Accepted (2026-11-21). Pairing, messages and site matching amended by
+[0008](0008-bridge-protocol-2.md).
 
 ## Context
 
