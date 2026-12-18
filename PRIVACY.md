@@ -32,14 +32,21 @@ Nothing else is requested:
 - The extension talks only to the Vaultkin desktop app on the same
   computer, over native messaging. That connection is end-to-end encrypted
   after a pairing you confirm.
-- For the site you're on, it receives only the matching logins:
-  - title, address, username, password;
-  - 2FA secret, for filling codes.
-- It keeps them in memory for at most 5 minutes, and clears them when the app
-  locks.
+- For the site you're on, it receives a list of matching logins: title, user
+  name, saved host, and whether there is a 2FA code. The password or the current
+  2FA code is sent for one login, after you pick it. The 2FA secret never is.
+- It keeps no copy of your logins. A login you just submitted on a site is held
+  in memory until you answer "save?", for at most 3 minutes, and only while the
+  app is connected.
+- Copying from the popup is done by the app, which clears the clipboard later.
 - It reads web pages only to find login and 2FA fields, and to offer saving a
   login after you sign in.
 - Nothing it sees is sent anywhere except to your own desktop app.
+- It stores only its own settings in the browser: whether the button in login
+  fields is shown, and which version's "What's new" summary you have seen.
+- The "What's new" page ships inside the extension. The links to the Solvaris
+  site and to Ko-fi, Buy Me a Coffee and Patreon are plain links with no
+  tracking; nothing is loaded from them unless you click one.
 
 ## Sync folder, sharing and the CLI
 

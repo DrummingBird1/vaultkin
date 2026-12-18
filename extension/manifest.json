@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "default_locale": "en",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "icons/icon-16.png",
@@ -22,27 +22,17 @@
     "service_worker": "src/background.js",
     "type": "module"
   },
-  "content_scripts": [
-    {
-      "matches": ["https://*/*", "http://localhost/*"],
-      "js": ["src/webauthn-inject.js"],
-      "run_at": "document_start",
-      "world": "MAIN",
-      "all_frames": false
-    },
-    {
-      "matches": ["<all_urls>"],
-      "js": ["src/content.js"],
-      "run_at": "document_idle",
-      "all_frames": true
-    }
-  ],
-  "permissions": ["activeTab", "alarms", "clipboardWrite", "nativeMessaging"],
-  "host_permissions": ["<all_urls>"],
-  "externally_connectable": {
-    "matches": ["http://localhost:5173/*"]
-  },
+  "permissions": ["nativeMessaging", "scripting", "storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:5173; img-src 'self' data:;"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:;"
+  },
+  "minimum_chrome_version": "123",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L"
+      }
+    }
   }
 }

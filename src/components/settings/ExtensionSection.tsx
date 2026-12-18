@@ -1,14 +1,16 @@
 import { useTranslation } from "react-i18next";
-import React, { useState } from "react";
-import { Unplug } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Copy, Trash2, Unplug, X } from "lucide-react";
 import { useUIStore } from "../../store/ui.store";
 import { useVaultStore } from "../../store/vault.store";
-import { ExtensionBridge } from "../../services/extension-bridge.service";
+import { ClipboardService } from "../../services/clipboard.service";
 import { BridgeService } from "../../services/bridge.service";
+import { setGenerated, setNeverSave } from "../../services/login-capture.service";
 import { EXTENSION_ID_STORAGE_KEY } from "../../constants";
 import { Button } from "../ui/Button";
 import { describeExtensionOrigin } from "../../lib/browser-origin";
 import { SettingsSection } from "./shared";
+import type { BrowserStatus } from "../../types/electron-bridge";
 
 const EXT_ID = /^[a-p]{32}$/;
 const NO_PAIRINGS: never[] = [];
@@ -16,18 +18,18 @@ const NO_PAIRINGS: never[] = [];
 export function ExtensionSection() {
   const { t, i18n } = useTranslation();
   const { toastError, toastSuccess } = useUIStore();
-  const entries = useVaultStore((s) => s.vault?.entries);
   // Stable fallback: a fresh [] per render would make the store selector loop.
   const paired = useVaultStore((s) => s.vault?.bridge?.paired) ?? NO_PAIRINGS;
+  const neverSave = useVaultStore((s) => s.vault?.bridge?.neverSave) ?? NO_PAIRINGS;
+  const generated = useVaultStore((s) => s.vault?.bridge?.generated) ?? NO_PAIRINGS;
   // Desktop app: native-messaging bridge (ADR 0007).
   const desktopBridge = typeof window !== "undefined" ? window.electron?.bridge : undefined;
-  // Web build opened in a Chromium tab: legacy snapshot push (externally_connectable).
-  const webPush = !desktopBridge && typeof chrome !== "undefined" && !!chrome.runtime?.sendMessage;
   const [extId, setExtId] = useState(
     () =>
       (typeof localStorage !== "undefined" && localStorage.getItem(EXTENSION_ID_STORAGE_KEY)) || "",
   );
-  const [installing, setInstalling] = useState(false);
+  const [browsers, setBrowsers] = useState<BrowserStatus[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const when = (iso?: string) =>
     iso
       ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(
@@ -35,45 +37,23 @@ export function ExtensionSection() {
         )
       : "—";
 
-  const save = () => {
-    localStorage.setItem(EXTENSION_ID_STORAGE_KEY, extId.trim());
-    toastSuccess(t("settings.extension.saved"), "");
-  };
+  useEffect(() => {
+    desktopBridge?.browsers().then(setBrowsers, () => setBrowsers([]));
+  }, [desktopBridge]);
 
-  const install = async () => {
+  const toggle = async (b: BrowserStatus, on: boolean) => {
     const id = extId.trim();
-    if (!EXT_ID.test(id))
+    if (on && b.needsId && !EXT_ID.test(id))
       return toastError(t("settings.extension.noId"), t("settings.extension.noIdBody"));
-    localStorage.setItem(EXTENSION_ID_STORAGE_KEY, id);
-    setInstalling(true);
+    if (b.needsId && on) localStorage.setItem(EXTENSION_ID_STORAGE_KEY, id);
+    setBusy(b.id);
     try {
-      const r = await desktopBridge!.installHost([id]);
-      toastSuccess(t("bridge.settings.installed", { count: r.registered }), "");
+      setBrowsers(await desktopBridge!.setBrowser(b.id, on, b.needsId ? id : undefined));
     } catch (e) {
       toastError(t("bridge.settings.installFailed"), e instanceof Error ? e.message : "");
     } finally {
-      setInstalling(false);
+      setBusy(null);
     }
-  };
-
-  const send = async () => {
-    if (!extId.trim())
-      return toastError(t("settings.extension.noId"), t("settings.extension.noIdBody"));
-    if (!entries?.length)
-      return toastError(t("settings.extension.nothing"), t("settings.extension.nothingBody"));
-    const ok = await ExtensionBridge.syncEntries(extId.trim(), entries);
-    if (ok)
-      toastSuccess(
-        t("settings.extension.sent"),
-        t("settings.extension.sentBody", { count: entries.length }),
-      );
-    else toastError(t("settings.extension.failed"), t("settings.extension.failedBody"));
-  };
-
-  const lock = async () => {
-    if (!extId.trim()) return;
-    await ExtensionBridge.lock(extId.trim());
-    toastSuccess(t("settings.extension.locked"), t("settings.extension.lockedBody"));
   };
 
   const idField = (
@@ -81,22 +61,15 @@ export function ExtensionSection() {
       <label className="sv-label" htmlFor="ext-id">
         {t("settings.extension.id")}
       </label>
-      <div className="flex gap-2 mb-1">
-        <input
-          id="ext-id"
-          dir="ltr"
-          className="sv-input flex-1 font-mono text-sm"
-          placeholder="abcdefghijklmnopabcdefghijklmnop"
-          value={extId}
-          onChange={(e) => setExtId(e.target.value)}
-          aria-describedby="ext-id-hint"
-        />
-        {!desktopBridge && (
-          <button onClick={save} className="sv-btn-secondary px-4">
-            {t("settings.extension.save")}
-          </button>
-        )}
-      </div>
+      <input
+        id="ext-id"
+        dir="ltr"
+        className="sv-input w-full font-mono text-sm mb-1"
+        placeholder="abcdefghijklmnopabcdefghijklmnop"
+        value={extId}
+        onChange={(e) => setExtId(e.target.value)}
+        aria-describedby="ext-id-hint"
+      />
       <p id="ext-id-hint" className="sv-hint mb-3">
         {t("settings.extension.findId")}
       </p>
@@ -111,11 +84,53 @@ export function ExtensionSection() {
     >
       {desktopBridge ? (
         <>
-          {idField}
-          <Button variant="primary" className="w-full" busy={installing} onClick={install}>
-            {t("bridge.settings.connect")}
-          </Button>
-          <p className="sv-hint mt-2">{t("bridge.settings.connectHint")}</p>
+          {browsers?.some((b) => b.needsId) && idField}
+          <p className="sv-hint mb-2">{t("bridge.settings.connectHint")}</p>
+          {browsers?.length === 0 && <p className="sv-hint">{t("bridge.settings.noBrowsers")}</p>}
+          <ul className="flex flex-col gap-2">
+            {browsers?.map((b) => (
+              <li
+                key={b.id}
+                className="flex items-center gap-3 p-3 rounded-xl border border-(--border-subtle)"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm">{b.name}</p>
+                  <p className="text-xs text-(--text-tertiary)">
+                    {t(
+                      b.ok
+                        ? "bridge.settings.on"
+                        : b.enabled
+                          ? "bridge.settings.broken"
+                          : "bridge.settings.off",
+                    )}
+                  </p>
+                </div>
+                {b.enabled && !b.ok && (
+                  <Button
+                    variant="primary"
+                    className="text-xs"
+                    busy={busy === b.id}
+                    aria-label={t("bridge.settings.repairNamed", { name: b.name })}
+                    onClick={() => toggle(b, true)}
+                  >
+                    {t("bridge.settings.repair")}
+                  </Button>
+                )}
+                <Button
+                  variant={b.enabled ? "ghost" : "primary"}
+                  className="text-xs"
+                  busy={busy === b.id}
+                  aria-label={t(
+                    b.enabled ? "bridge.settings.turnOffNamed" : "bridge.settings.turnOnNamed",
+                    { name: b.name },
+                  )}
+                  onClick={() => toggle(b, !b.enabled)}
+                >
+                  {t(b.enabled ? "bridge.settings.turnOff" : "bridge.settings.turnOn")}
+                </Button>
+              </li>
+            ))}
+          </ul>
 
           <h3 className="text-sm font-medium mt-6 mb-2">{t("bridge.settings.title")}</h3>
           {paired.length === 0 ? (
@@ -124,7 +139,7 @@ export function ExtensionSection() {
             <ul className="flex flex-col gap-2">
               {paired.map((p) => (
                 <li
-                  key={p.origin}
+                  key={`${p.origin} ${p.publicKey}`}
                   className="flex items-center gap-3 p-3 rounded-xl border border-(--border-subtle)"
                 >
                   <div className="min-w-0 flex-1">
@@ -143,7 +158,7 @@ export function ExtensionSection() {
                     className="text-xs"
                     icon={<Unplug className="w-3.5 h-3.5" />}
                     onClick={() => {
-                      BridgeService.unpair(p.origin);
+                      BridgeService.unpair(p);
                       toastSuccess(t("bridge.settings.disconnected"), "");
                     }}
                   >
@@ -153,18 +168,67 @@ export function ExtensionSection() {
               ))}
             </ul>
           )}
-        </>
-      ) : webPush ? (
-        <>
-          {idField}
-          <div className="flex gap-2">
-            <button onClick={send} className="sv-btn-primary flex-1">
-              {t("settings.extension.send")}
-            </button>
-            <button onClick={lock} className="sv-btn-secondary px-4">
-              {t("settings.extension.lock")}
-            </button>
-          </div>
+
+          {generated.length > 0 && (
+            <>
+              <h3 className="text-sm font-medium mt-6 mb-2">{t("bridge.settings.generated")}</h3>
+              <p className="sv-hint mb-2">{t("bridge.settings.generatedHint")}</p>
+              <ul className="flex flex-col gap-2">
+                {generated.map((g) => (
+                  <li
+                    key={g.at + g.password}
+                    className="flex items-center gap-3 p-3 rounded-xl border border-(--border-subtle)"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm truncate">
+                        <bdi dir="ltr">{g.site}</bdi>
+                      </p>
+                      <p className="text-xs text-(--text-tertiary)">{when(g.at)}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      className="text-xs"
+                      icon={<Copy className="w-3.5 h-3.5" />}
+                      aria-label={t("bridge.settings.generatedCopy", { site: g.site })}
+                      onClick={async () => {
+                        if (await ClipboardService.copy(g.password))
+                          toastSuccess(t("bridge.settings.generatedCopied"), "");
+                        else toastError(t("bridge.settings.generatedCopyFailed"), "");
+                      }}
+                    />
+                    <Button
+                      variant="ghost"
+                      className="text-xs"
+                      icon={<Trash2 className="w-3.5 h-3.5" />}
+                      aria-label={t("bridge.settings.generatedRemove", { site: g.site })}
+                      onClick={() => setGenerated((old) => old.filter((x) => x !== g))}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {neverSave.length > 0 && (
+            <>
+              <h3 className="text-sm font-medium mt-6 mb-2">{t("bridge.settings.neverSave")}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {neverSave.map((site) => (
+                  <li key={site}>
+                    <Button
+                      variant="ghost"
+                      className="text-xs"
+                      icon={<X className="w-3.5 h-3.5" />}
+                      aria-label={t("bridge.settings.neverSaveRemove", { site })}
+                      onClick={() => setNeverSave(neverSave.filter((s) => s !== site))}
+                    >
+                      <bdi dir="ltr">{site}</bdi>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       ) : (
         <p className="sv-hint">{t("settings.extension.unavailable")}</p>

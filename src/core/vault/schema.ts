@@ -105,6 +105,14 @@ export interface PairedExtension {
   publicKey: string;
   pairedAt: string;
   lastSeenAt?: string;
+  /** Bridge protocol it was paired with. Older pairings must be renewed. */
+  protocol?: number;
+}
+
+export interface GeneratedPassword {
+  site: string;
+  password: string;
+  at: string;
 }
 
 /** Bridge identity + pairings. Lives inside the encrypted vault. */
@@ -113,6 +121,10 @@ export interface VaultBridge {
   /** ECDH private key as JWK; only ever in memory while unlocked or encrypted at rest. */
   appPrivateJwk: JsonWebKey;
   paired: PairedExtension[];
+  /** Hosts where the browser extension must not offer to save a login. */
+  neverSave?: string[];
+  /** Passwords made on sign-up pages and not saved in a login yet. */
+  generated?: GeneratedPassword[];
 }
 
 export interface VaultData {

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    />
+    <title>Vaultkin</title>
+    <link rel="stylesheet" href="whatsnew.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icons/icon-48.png" alt="" width="48" height="48" />
+        <div>
+          <h1 id="title"></h1>
+          <p data-i18n="whatsNewIntro"></p>
+        </div>
+      </header>
+      <section aria-labelledby="addedTitle">
+        <h2 id="addedTitle" data-i18n="whatsNewAdded"></h2>
+        <ul id="added"></ul>
+      </section>
+      <section aria-labelledby="changedTitle">
+        <h2 id="changedTitle" data-i18n="whatsNewChanged"></h2>
+        <ul id="changed"></ul>
+      </section>
+      <section aria-labelledby="fixedTitle">
+        <h2 id="fixedTitle" data-i18n="whatsNewFixed"></h2>
+        <ul id="fixed"></ul>
+      </section>
+      <p>
+        <a id="history" target="_blank" rel="noopener noreferrer" data-i18n="whatsNewHistory"></a>
+      </p>
+      <footer>
+        <p data-i18n="supportIntro"></p>
+        <nav id="support"></nav>
+      </footer>
+    </main>
+    <script src="whatsnew.js"></script>
+  </body>
+</html>

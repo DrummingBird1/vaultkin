@@ -3,11 +3,9 @@
  * Chromium page: what a website sees from navigator.credentials. The content
  * script relay is simulated in the page; the answers are produced by the same
  * authenticator code the app uses, so signatures are real.
- * Builds the extension first if dist/extension is missing.
+ * The extension is built by global-setup.ts.
  */
 import { test, expect } from "@playwright/test";
-import fs from "fs";
-import { execSync } from "child_process";
 import path from "path";
 import { createPasskey, signAssertion, b64u } from "../src/core/passkey/authenticator";
 
@@ -17,11 +15,6 @@ const ORIGIN = "https://login.example.com";
 // Playwright's Linux WebKit build ships without WebAuthn (no
 // navigator.credentials), so there is nothing for the shim to wrap there.
 test.skip(({ browserName }) => browserName === "webkit", "WebKit test build has no WebAuthn");
-
-test.beforeAll(() => {
-  if (!fs.existsSync(SHIM))
-    execSync("node scripts/build-extension.mjs", { cwd: path.resolve(__dirname, "..") });
-});
 
 test("create() and get() return real PublicKeyCredential objects; null falls back to the browser", async ({
   page,

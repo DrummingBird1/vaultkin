@@ -4,7 +4,7 @@
  * Node. Packaged builds ship it as a standalone binary
  * (scripts/build-bridge-host.mjs, a Node single executable), so the app
  * binary keeps the RunAsNode fuse off. In dev it runs as Electron with
- * ELECTRON_RUN_AS_NODE=1 (see bridge-install.ts). The Electron app binary
+ * ELECTRON_RUN_AS_NODE=1 (see bridge-host-path.ts). The Electron app binary
  * itself can't be the host on Windows because it writes a CRLF to stdout at
  * startup, which corrupts the length-prefixed framing.
  *

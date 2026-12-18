@@ -31,35 +31,34 @@ describe("credentialsForUrl", () => {
     login("https://other.co.uk"),
   ];
 
-  it("returns same-site logins, exact host first, never look-alikes", () => {
+  it("returns this host's logins, then its subdomains as weak matches, never look-alikes", () => {
     const r = credentialsForUrl(vault, "https://github.com/login");
-    expect(r.map((c) => [c.url, c.exactHost])).toEqual([
+    expect(r.map((c) => [c.title, c.exactHost])).toEqual([
       ["https://github.com", true],
       ["github.com", true],
       ["https://gist.github.com", false],
     ]);
+    expect(
+      credentialsForUrl(vault, "https://www.bbc.co.uk/").map((c) => [c.title, c.exactHost]),
+    ).toEqual([
+      ["https://bbc.co.uk", true],
+      ["https://news.bbc.co.uk", false],
+    ]);
   });
 
-  it("respects multi-part public suffixes", () => {
-    const r = credentialsForUrl(vault, "https://www.bbc.co.uk/");
-    expect(r.map((c) => c.url).sort()).toEqual(["https://bbc.co.uk", "https://news.bbc.co.uk"]);
-  });
-
-  it("only exposes the invariant-9 fields", () => {
+  it("lists contain no secrets", () => {
     const [c] = credentialsForUrl(
       [login("https://a.example", { notes: "secret", cardCVV: "123", totpSecret: "JBSW" })],
       "https://a.example",
     );
-    expect(Object.keys(c).sort()).toEqual([
-      "exactHost",
-      "hasTotp",
-      "id",
-      "password",
-      "title",
-      "url",
-      "username",
-    ]);
-    expect(c.hasTotp).toBe(true);
+    expect(c).toEqual({
+      id: expect.any(String),
+      title: "https://a.example",
+      username: "u",
+      site: "a.example",
+      hasTotp: true,
+      exactHost: true,
+    });
   });
 
   it("refuses non-web pages", () => {

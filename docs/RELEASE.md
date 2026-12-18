@@ -3,7 +3,8 @@
 ## How a release is built
 
 1. Bump `version` in `package.json` (Changesets: `pnpm changeset version`) and
-   update `CHANGELOG.md`.
+   update `CHANGELOG.md`. Run `pnpm update tldts` too: it carries the Public
+   Suffix List that site matching uses.
 2. Tag `vX.Y.Z` and push the tag. `.github/workflows/ci.yml` then:
    - **Checks.** Runs typecheck, lint and tests.
    - **Installers.** Builds them per OS (`electron:dist:* --publish never`):
@@ -71,7 +72,8 @@ Until then, build the zips locally with `pnpm build:extension:release`.
     The full listing text is in [store/CHROME_WEB_STORE.md](store/CHROME_WEB_STORE.md).
   - Privacy: link `PRIVACY.md`.
 - **Firefox AMO.** Upload `Vaultkin-extension-firefox-<tag>.zip`.
-  - Add-on id: `securevault@securevault.app`. It must stay fixed, because
-    native messaging allows the add-on by this id.
+  - Add-on id: `{40652986-4543-48c0-97f0-dd0ae5279fb6}`. It must stay fixed, because
+    native messaging allows the add-on by this id. It replaced the old
+    `securevault@` id before the first AMO upload; never change it again.
   - AMO asks for the source code: link the repo and give
     `pnpm build:extension:release` as the build command.

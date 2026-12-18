@@ -8,6 +8,7 @@ import {
   generateIdentity,
   importPublicKey,
   pairingCode,
+  pairingCommit,
 } from "./session";
 
 const ORIGIN = "chrome-extension://abcdefghijklmnopabcdefghijklmnop/";
@@ -57,14 +58,29 @@ describe("framing", () => {
 });
 
 describe("pairing code", () => {
-  it("matches on both sides and changes if any key or the origin differs", async () => {
-    const { appPub, extPub } = await pair();
-    const other = await exportPublicKey((await generateIdentity()).publicKey);
-    const code = await pairingCode(appPub, extPub, ORIGIN);
-    expect(code).toMatch(/^\d{6}$/);
-    expect(await pairingCode(extPub, appPub, ORIGIN)).toBe(code);
-    expect(await pairingCode(appPub, other, ORIGIN)).not.toBe(code);
-    expect(await pairingCode(appPub, extPub, "chrome-extension://zzzz/")).not.toBe(code);
+  const keys = { appPub: "app", extPub: "ext" };
+  const nonces = { extension: "n1", app: "n2" };
+  const origin = "chrome-extension://a/";
+
+  it("changes with every key, nonce and the origin", async () => {
+    const codes = await Promise.all([
+      pairingCode(keys, origin, nonces),
+      pairingCode({ ...keys, appPub: "x" }, origin, nonces),
+      pairingCode({ ...keys, extPub: "x" }, origin, nonces),
+      pairingCode(keys, "chrome-extension://b/", nonces),
+      pairingCode(keys, origin, { ...nonces, extension: "x" }),
+      pairingCode(keys, origin, { ...nonces, app: "x" }),
+    ]);
+    for (const c of codes) expect(c).toMatch(/^\d{6}$/);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(await pairingCode(keys, origin, nonces)).toBe(codes[0]);
+  });
+
+  it("commitment binds the nonce and both keys", async () => {
+    const c = await pairingCommit(keys, "n1");
+    expect(await pairingCommit(keys, "n1")).toBe(c);
+    expect(await pairingCommit(keys, "n2")).not.toBe(c);
+    expect(await pairingCommit({ ...keys, appPub: "x" }, "n1")).not.toBe(c);
   });
 
   it("rejects malformed public keys", async () => {
@@ -99,6 +115,13 @@ describe("BridgeSession", () => {
     await expect(app.open(tampered)).rejects.toThrow();
     const relabeled = { ...(await ext.seal({ a: 4 })), n: 99 }; // counter not covered → GCM fails
     await expect(app.open(relabeled)).rejects.toThrow();
+  });
+
+  it("accepts only one of two copies that arrive at the same time", async () => {
+    const { app, ext } = await pair();
+    const m = await ext.seal({ op: "status" });
+    const r = await Promise.allSettled([app.open(m), app.open(m)]);
+    expect(r.map((x) => x.status)).toEqual(["fulfilled", "rejected"]);
   });
 
   it("a message recorded on one connection cannot be replayed into the next", async () => {

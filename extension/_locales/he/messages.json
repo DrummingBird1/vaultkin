@@ -3,7 +3,7 @@
     "message": "Vaultkin"
   },
   "extDescription": {
-    "message": "מילוי אוטומטי של פרטי התחברות, קודים חד־פעמיים ומפתחות גישה מאפליקציית Vaultkin."
+    "message": "מילוי כניסות וקודים חד־פעמיים מאפליקציית Vaultkin במחשב."
   },
   "openMenu": {
     "message": "Vaultkin: הצגת פרטי ההתחברות לאתר הזה"
@@ -80,13 +80,10 @@
     "message": "לא שמורים פרטי התחברות לאתר הזה."
   },
   "popupLockedTitle": {
-    "message": "הכספת נעולה."
-  },
-  "popupLockedHint": {
-    "message": "פתחו את אפליקציית Vaultkin כדי למלא פרטי התחברות."
+    "message": "Vaultkin נעול. פתחו את הנעילה באפליקציה כדי למלא כניסות."
   },
   "popupNotInstalled": {
-    "message": "אפליקציית Vaultkin עדיין לא מחוברת לדפדפן הזה. באפליקציה: הגדרות ← תוסף לדפדפן ← הגדרת חיבור לדפדפן."
+    "message": "הדפדפן הזה לא מופעל ב־Vaultkin. באפליקציה, פתחו הגדרות ← תוסף לדפדפן והפעילו אותו."
   },
   "popupAppNotRunning": {
     "message": "פתחו את אפליקציית Vaultkin כדי למלא פרטי התחברות."
@@ -104,7 +101,7 @@
     "message": "האפליקציה דחתה את החיבור."
   },
   "popupPairing": {
-    "message": "ודאו שבאפליקציה מופיע אותו קוד, ואשרו אותו שם."
+    "message": "האם הקוד הזה מופיע באפליקציית Vaultkin? אם כן, מאשרים בשני המקומות. אם לא מופיע באפליקציה כלום או שמופיע קוד אחר, לא מאשרים."
   },
   "popupRetry": {
     "message": "ניסיון חוזר"
@@ -127,13 +124,257 @@
   "fill": {
     "message": "מילוי בדף הזה"
   },
-  "clearCache": {
-    "message": "ניקוי הרשומות השמורות בתוסף"
-  },
   "untitled": {
     "message": "(ללא שם)"
   },
   "moreFromSolvaris": {
     "message": "עוד מ־Solvaris"
+  },
+  "lockApp": {
+    "message": "נעילת Vaultkin"
+  },
+  "popupCodesMatch": {
+    "message": "הקודים זהים"
+  },
+  "popupWaitingForApp": {
+    "message": "עכשיו מאשרים את הקוד באפליקציית Vaultkin."
+  },
+  "popupExpired": {
+    "message": "תוקף הקוד פג אחרי דקה."
+  },
+  "popupUpdateApp": {
+    "message": "צריך לעדכן את אפליקציית Vaultkin כדי להשתמש בגרסה הזו של התוסף."
+  },
+  "popupUpdateExtension": {
+    "message": "צריך לעדכן את התוסף כדי להשתמש בו עם אפליקציית Vaultkin שלך."
+  },
+  "popupAppChanged": {
+    "message": "זו לא הכספת שהדפדפן הזה חובר אליה. אם לא החלפת או שחזרת כספת, לא ממשיכים."
+  },
+  "popupForget": {
+    "message": "חיבור לכספת הזו"
+  },
+  "savedFor": {
+    "message": "נשמר עבור $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "fillOtherSite": {
+    "message": "הכניסה הזו נשמרה עבור $HOST$, לא עבור הכתובת הזו. למלא אותה כאן בכל זאת?",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "הועתק. Vaultkin ינקה את הלוח בעוד 30 שניות."
+  },
+  "copyFailed": {
+    "message": "לא הועתק. כדאי לנסות שוב."
+  },
+  "fillFailed": {
+    "message": "לא נמצא בדף הזה שדה כניסה."
+  },
+  "notSeen": {
+    "message": "לא מולא: ייתכן שהדף מכסה את התפריט הזה. אפשר לחכות רגע ולנסות שוב, או למלא דרך הכפתור של Vaultkin בסרגל הכלים של הדפדפן."
+  },
+  "notSeenSave": {
+    "message": "לא נשמר: ייתכן שהדף מכסה את ההודעה. חכו רגע ונסו שוב, או שמרו מהכפתור של Vaultkin בסרגל הדפדפן."
+  },
+  "popupCodesDiffer": {
+    "message": "הקודים שונים"
+  },
+  "popupWait": {
+    "message": "יותר מדי ניסיונות חיבור. אפשר לנסות שוב בעוד דקה. אם לא ניסית להתחבר, ייתכן שתוכנה אחרת במחשב מנסה."
+  },
+  "saveFailed": {
+    "message": "לא נשמר. צריך לוודא ש-Vaultkin פתוח ולא נעול, ולנסות שוב."
+  },
+  "useToolbar": {
+    "message": "כדי למלא כאן, יש להשתמש בכפתור של Vaultkin בסרגל הכלים של הדפדפן."
+  },
+  "popupCancelled": {
+    "message": "לא חובר. אם כבר אישרת ב-Vaultkin, יש להסיר שם את הדפדפן החדש: הגדרות ← תוסף דפדפן."
+  },
+  "welcomeTitle": {
+    "message": "התוסף הוא השלט. הכספת נמצאת באפליקציה."
+  },
+  "welcomeIntro": {
+    "message": "Vaultkin שומרת את פרטי ההתחברות באפליקציה במחשב הזה. התוסף מבקש מהאפליקציה את הכניסה שבחרתם וממלא אותה. הוא לא שומר עותק."
+  },
+  "welcomeBeta": {
+    "message": "זו גרסת בטא. שמרו גיבוי של הכספת, ואל תסמכו עליה כמקום היחיד לפרטי כניסה שאסור לאבד."
+  },
+  "welcomeSteps": {
+    "message": "הגדרה"
+  },
+  "welcomeStep1": {
+    "message": "התקינו את האפליקציה Vaultkin במחשב."
+  },
+  "welcomeDownload": {
+    "message": "הורדה מ־GitHub"
+  },
+  "welcomeVerify": {
+    "message": "קובצי ההתקנה עדיין לא חתומים. השוו את ה־SHA-256 של הקובץ ל־SHA256SUMS.txt שבאותו עמוד."
+  },
+  "welcomeStep2": {
+    "message": "באפליקציה: הגדרות ← תוסף לדפדפן, והפעילו את הדפדפן הזה."
+  },
+  "welcomeStep3": {
+    "message": "לחצו על ״חיבור״ למטה. אשרו רק אם באפליקציה מופיע אותו קוד."
+  },
+  "checkTitle": {
+    "message": "בדיקת החיבור"
+  },
+  "checkHost": {
+    "message": "הדפדפן הופעל ב־Vaultkin"
+  },
+  "checkApp": {
+    "message": "האפליקציה Vaultkin פתוחה"
+  },
+  "checkVersion": {
+    "message": "הגרסאות של האפליקציה והתוסף מתאימות"
+  },
+  "checkVault": {
+    "message": "הכספת פתוחה"
+  },
+  "checkPaired": {
+    "message": "הדפדפן הזה מחובר"
+  },
+  "checkOk": {
+    "message": "תקין"
+  },
+  "checkFail": {
+    "message": "דורש טיפול"
+  },
+  "checkUnknown": {
+    "message": "עוד לא נבדק"
+  },
+  "checkAllGood": {
+    "message": "הכול עובד. פתחו דף התחברות ולחצו על הכפתור של Vaultkin בתוך השדה."
+  },
+  "checkCopy": {
+    "message": "העתקת דוח"
+  },
+  "checkCopied": {
+    "message": "הועתק. הדוח כולל גרסאות ואת התוצאות שלמעלה, ושום דבר מהכספת."
+  },
+  "popupCheck": {
+    "message": "בדיקת החיבור"
+  },
+  "popupHostFailed": {
+    "message": "תוכנת העזר של Vaultkin לא עלתה. הפעילו מחדש את האפליקציה, והיא תתקן את החיבור בעצמה. אם זה לא עזר, כבו והפעילו שוב את הדפדפן בהגדרות ← תוסף לדפדפן."
+  },
+  "neverHere": {
+    "message": "אף פעם באתר הזה"
+  },
+  "noCodes": {
+    "message": "לאף כניסה לאתר הזה אין קוד חד־פעמי."
+  },
+  "strongPassword": {
+    "message": "שימוש בסיסמה חזקה"
+  },
+  "strongPasswordHint": {
+    "message": "Vaultkin תציע לשמור אותה אחרי שליחת הטופס."
+  },
+  "hideFirst": {
+    "message": "הסיסמה בשדה הזה גלויה. הסתירו אותה, ואז מלאו."
+  },
+  "popupSettings": {
+    "message": "הגדרות"
+  },
+  "settingInPage": {
+    "message": "להציג את הכפתור של Vaultkin בשדות כניסה"
+  },
+  "settingInPageHint": {
+    "message": "כשזה כבוי, ממלאים מהחלון הזה או עם Alt+↓ בשדה."
+  },
+  "settingShortcut": {
+    "message": "פתיחת החלון הזה"
+  },
+  "popupNoLoginsHint": {
+    "message": "התחברו כרגיל, ו־Vaultkin יציע לשמור את הכניסה."
+  },
+  "popupNoMatch": {
+    "message": "אין כניסה שמתאימה לחיפוש."
+  },
+  "whatsNewTitle": {
+    "message": "⁦Vaultkin $VERSION$ “$NAME$”⁩",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      },
+      "name": {
+        "content": "$2"
+      }
+    }
+  },
+  "whatsNewIntro": {
+    "message": "התוסף עודכן. זה מה שהשתנה בגרסה הזו."
+  },
+  "whatsNewAdded": {
+    "message": "חדש"
+  },
+  "whatsNewChanged": {
+    "message": "השתנה"
+  },
+  "whatsNewFixed": {
+    "message": "תוקן"
+  },
+  "whatsNewHistory": {
+    "message": "היסטוריית הגרסאות המלאה"
+  },
+  "whatsNewOpen": {
+    "message": "מה חדש"
+  },
+  "whatsNewClose": {
+    "message": "סגירת התקציר"
+  },
+  "supportIntro": {
+    "message": "Vaultkin חינמי. אם הוא עוזר לך, אפשר לתמוך בפיתוח שלו:"
+  },
+  "linkKofi": {
+    "message": "Ko-fi"
+  },
+  "linkCoffee": {
+    "message": "Buy Me a Coffee"
+  },
+  "linkPatreon": {
+    "message": "Patreon"
+  },
+  "note1": {
+    "message": "מילוי כניסה מתפריט בשדה הכניסה, או מחלון התוסף."
+  },
+  "note2": {
+    "message": "אחרי הכניסה לאתר, שמירה של סיסמה חדשה או שהשתנתה באפליקציה."
+  },
+  "note3": {
+    "message": "קודים חד פעמיים, וסיסמאות חזקות בטופסי הרשמה."
+  },
+  "note4": {
+    "message": "חלון תוסף חדש: מצב בהיר וכהה, כפתורי העתקה ושימוש במקלדת."
+  },
+  "note5": {
+    "message": "בדיקת חיבור שמראה איזה שלב לא עובד."
+  },
+  "noteChanged1": {
+    "message": "הכניסות נשארות באפליקציית Vaultkin. לתוסף אין כספת משלו."
+  },
+  "noteChanged2": {
+    "message": "עובד ב־Chrome,‏ Edge ו־Firefox. ב־Firefox ממלאים מחלון התוסף."
+  },
+  "noteFixed1": {
+    "message": "הצימוד לאפליקציה והתאמת הכניסות לאתרים אמינים יותר."
+  },
+  "lockFailed": {
+    "message": "Vaultkin לא ננעלה. נעל אותה באפליקציה."
+  },
+  "fillAgain": {
+    "message": "לחצו שוב על \"מילוי\" כדי להמשיך.",
+    "description": "After the fillOtherSite warning in the toolbar window."
   }
 }

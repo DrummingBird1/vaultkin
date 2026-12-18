@@ -2,7 +2,6 @@
  * @file src/constants/index.ts
  * Central home for magic numbers so they stop drifting across the codebase.
  */
-import sharedConstants from "./shared.json";
 
 // ─── Auto-lock ────────────────────────────────────────────────────────────────
 export const AUTO_LOCK_DEFAULT_MS = 5 * 60 * 1000; // 5 minutes
@@ -35,16 +34,7 @@ export const HIBP_CACHE_MAX = 2000;
 export const SHOW_PASSWORD_TIMEOUT_MS = 10_000;
 
 // ─── Extension bridge ─────────────────────────────────────────────────────────
-// The browser extension (extension/src/background.js) is a separate,
-// non-bundled build target — it can't import this .ts module — but it CAN
-// import shared.json directly (its service worker runs as an ES module; see
-// manifest.json's "background": {"type": "module"}). shared.json is the one
-// source of truth for values both sides need; don't hardcode this number in
-// background.js again.
-export const EXTENSION_SESSION_TIMEOUT_MS: number = sharedConstants.EXTENSION_SESSION_TIMEOUT_MS;
-// localStorage key for the paired extension ID, shared between Settings.page.tsx
-// (where the user sets it) and app-lifecycle.service.ts (which uses it to tell
-// the extension to clear its cache when the main vault locks).
+// localStorage key for the extension ID typed in Settings.
 export const EXTENSION_ID_STORAGE_KEY = "sv_extension_id";
 
 // ─── Localization ─────────────────────────────────────────────────────────────

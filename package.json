@@ -1,6 +1,6 @@
 {
   "name": "vaultkin",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "Zero-knowledge password manager & 2FA authenticator",
   "main": "dist/electron/main.js",
   "homepage": "https://github.com/solvaris-studio/vaultkin",
@@ -12,7 +12,7 @@
   "private": true,
   "packageManager": "pnpm@11.18.0",
   "engines": {
-    "node": ">=20",
+    "node": ">=20.15",
     "pnpm": ">=9"
   },
   "scripts": {
@@ -22,6 +22,7 @@
     "build:electron": "tsc -p config/tsconfig.electron.json",
     "build:extension": "node scripts/build-extension.mjs",
     "build:extension:release": "node scripts/build-extension.mjs --release",
+    "package:extension": "node scripts/package-extension.mjs",
     "build:cli": "node scripts/build-cli.mjs",
     "validate:extension": "node scripts/validate-extension-manifest.mjs",
     "dev": "vite --config config/vite.config.ts",
@@ -37,6 +38,7 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "preview": "vite preview --config config/vite.config.ts",
+    "check:store": "node scripts/check-store-descriptions.mjs",
     "test": "vitest run --config config/vitest.config.ts",
     "test:coverage": "vitest run --config config/vitest.config.ts --coverage",
     "test:e2e": "playwright test --config config/playwright.config.ts",
@@ -107,6 +109,7 @@
     "react-i18next": "^18.0.3",
     "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^4.3.5",
+    "tldts": "^7.6.8",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
@@ -114,6 +117,7 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^4.1.10",
     "wait-on": "^9.5.1",
+    "web-ext": "^10.10.0",
     "workbox-window": "7.4.1",
     "zustand": "^5.1.0"
   },

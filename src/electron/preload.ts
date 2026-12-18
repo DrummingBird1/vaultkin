@@ -8,6 +8,7 @@
  */
 import { contextBridge, ipcRenderer } from "electron";
 import type { UpdateStatus } from "./update.service";
+import type { BrowserStatus } from "./bridge-install";
 
 contextBridge.exposeInMainWorld("electron", {
   platform: process.platform,
@@ -30,8 +31,10 @@ contextBridge.exposeInMainWorld("electron", {
     send: (connId: number, msg: object): Promise<boolean> =>
       ipcRenderer.invoke("sv-bridge-send", connId, msg),
     close: (connId: number): Promise<void> => ipcRenderer.invoke("sv-bridge-close", connId),
-    installHost: (extensionIds: string[]): Promise<{ manifest: string; registered: number }> =>
-      ipcRenderer.invoke("sv-bridge-install", extensionIds),
+    /** Browsers installed on this computer, and which ones may start the bridge. */
+    browsers: (): Promise<BrowserStatus[]> => ipcRenderer.invoke("sv-bridge-browsers"),
+    setBrowser: (id: string, on: boolean, devId?: string): Promise<BrowserStatus[]> =>
+      ipcRenderer.invoke("sv-bridge-set-browser", id, on, devId),
   },
   /** Folder sync: encrypted vault copy in a user-chosen folder. */
   folderSync: {

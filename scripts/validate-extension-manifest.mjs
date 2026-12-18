@@ -78,7 +78,7 @@ if (manifest.background && !manifest.background.service_worker) {
 }
 if (manifest.background?.service_worker) {
   const swPath = path.join(root, "extension", manifest.background.service_worker);
-  if (!existsSync(swPath)) {
+  if (!existsSync(swPath) && !existsSync(swPath.replace(/\.js$/, ".ts"))) {
     fail(
       `background.service_worker points to "${manifest.background.service_worker}", which doesn't exist`,
     );

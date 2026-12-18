@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    />
+    <title>Vaultkin</title>
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../icons/icon-48.png" alt="" width="48" height="48" />
+        <div>
+          <h1 data-i18n="welcomeTitle"></h1>
+          <p data-i18n="welcomeIntro"></p>
+        </div>
+      </header>
+      <p class="beta" data-i18n="welcomeBeta"></p>
+
+      <section>
+        <h2 data-i18n="welcomeSteps"></h2>
+        <ol>
+          <li>
+            <p data-i18n="welcomeStep1"></p>
+            <a
+              class="btn"
+              href="https://github.com/solvaris-studio/vaultkin/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="welcomeDownload"
+            ></a>
+            <p class="hint" data-i18n="welcomeVerify"></p>
+          </li>
+          <li><p data-i18n="welcomeStep2"></p></li>
+          <li><p data-i18n="welcomeStep3"></p></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="checkTitle">
+        <h2 id="checkTitle" data-i18n="checkTitle"></h2>
+        <ul id="checks"></ul>
+        <div aria-live="polite">
+          <p id="advice"></p>
+          <p id="code" dir="ltr" hidden></p>
+        </div>
+        <div class="row">
+          <button id="action" class="btn" type="button"></button>
+          <button
+            id="cancel"
+            class="btn quiet"
+            type="button"
+            data-i18n="popupCodesDiffer"
+            hidden
+          ></button>
+          <button id="copy" class="btn quiet" type="button" data-i18n="checkCopy"></button>
+        </div>
+        <p id="copied" class="hint" role="status"></p>
+      </section>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>
