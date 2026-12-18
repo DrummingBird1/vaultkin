@@ -221,7 +221,11 @@ describe("pairing", () => {
     try {
       const p = c.pair();
       await vi.advanceTimersByTimeAsync(50);
-      for (let i = 0; i < 100 && !useUIStore.getState().pairingPrompt; i++) {
+      // The pairing handshake does real WebCrypto work, which is slower on
+      // Windows runners: wait on wall-clock time (performance.now is not faked),
+      // not on a fixed number of turns.
+      const deadline = performance.now() + 10_000;
+      while (!useUIStore.getState().pairingPrompt && performance.now() < deadline) {
         await vi.advanceTimersByTimeAsync(5);
         await new Promise((r) => setImmediate(r));
       }
