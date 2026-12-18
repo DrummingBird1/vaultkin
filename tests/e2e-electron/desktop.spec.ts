@@ -15,7 +15,7 @@ import { execFile, execFileSync, spawn, spawnSync } from "child_process";
 import os from "os";
 import path from "path";
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, "..", "..");
 const AGENT_SOCK =
   process.platform === "win32"
     ? `\\\\.\\pipe\\sv-e2e-ssh-agent-${process.pid}`

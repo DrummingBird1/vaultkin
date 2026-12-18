@@ -9,7 +9,7 @@ import { test, expect, chromium, type BrowserContext, type Page } from "@playwri
 import fs from "fs";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "build", "extension");
+const DIST = path.resolve(__dirname, "..", "..", "build", "extension");
 const CURRENT = JSON.parse(fs.readFileSync(path.join(DIST, "manifest.json"), "utf8")).version;
 const LINKS = [
   "https://solvaris-website.pages.dev/projects/vaultkin/",

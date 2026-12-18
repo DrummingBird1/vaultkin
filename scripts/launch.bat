@@ -1,6 +1,6 @@
 @echo off
 title Vaultkin Launcher
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo.
 echo  =====================================

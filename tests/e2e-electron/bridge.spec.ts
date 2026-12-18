@@ -25,12 +25,12 @@ import {
   pairingCode,
   pairingCommit,
   type SealedMessage,
-} from "../src/core/bridge/session";
+} from "../../src/core/bridge/session";
 
 /** A frame from the app, as the extension sees it. */
 type Frame = { t?: string; pub?: string; nonce?: string; m?: SealedMessage; [k: string]: unknown };
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, "..", "..");
 const electronBin = createRequire(__filename)("electron") as unknown as string;
 const MASTER = "correct-horse-battery-staple-77!";
 const EXT_ORIGIN = "chrome-extension://abcdefghijklmnopabcdefghijklmnop/";
@@ -40,10 +40,10 @@ const SOCKET =
   process.platform === "win32"
     ? String.raw`\\.\pipe\sv-e2e-` + `${process.pid}-${Date.now()}`
     : path.join(os.tmpdir(), `sv-e2e-${process.pid}-${Date.now()}.sock`);
-const HOST_JS = path.join(root, "dist", "electron", "bridge-host.js");
+const HOST_JS = path.join(root, "build", "electron", "bridge-host.js");
 const STANDALONE_HOST = path.join(
   root,
-  "dist",
+  "build",
   "bridge-host",
   `vaultkin-bridge-host${process.platform === "win32" ? ".exe" : ""}`,
 );

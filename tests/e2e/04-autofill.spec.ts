@@ -8,7 +8,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "path";
 
-const CONTENT = path.resolve(__dirname, "..", "build", "extension", "src", "content.js");
+const CONTENT = path.resolve(__dirname, "..", "..", "build", "extension", "src", "content.js");
 const SITE = "https://github.com";
 
 // The overlay is reached through the DevTools protocol (closed shadow root),

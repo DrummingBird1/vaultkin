@@ -8,7 +8,7 @@ import { test, expect, chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "build", "extension");
+const DIST = path.resolve(__dirname, "..", "..", "build", "extension");
 const PAGES = ["popup/popup.html", "welcome/welcome.html", "whatsnew/whatsnew.html"];
 
 test.skip(({ browserName }) => browserName !== "chromium", "loads a Chromium extension");

@@ -14,8 +14,8 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-const root = path.resolve(__dirname, "..");
-const EXT = path.join(root, "dist", "extension");
+const root = path.resolve(__dirname, "..", "..");
+const EXT = path.join(root, "build", "extension");
 const KEY = String.raw`HKCU\Software\Chromium\NativeMessagingHosts\com.securevault.bridge`;
 const SOCKET = String.raw`\\.\pipe\sv-e2e-browser-${process.pid}`;
 const MASTER = "correct-horse-battery-staple-77!";

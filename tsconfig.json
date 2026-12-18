@@ -26,5 +26,5 @@
     "types": ["vite/client", "node", "chrome"]
   },
   "include": ["src", "tests"],
-  "exclude": ["node_modules", "dist", "release", "src/electron"]
+  "exclude": ["node_modules", "dist", "release", "src/electron", "tests/e2e", "tests/e2e-electron"]
 }

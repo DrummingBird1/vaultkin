@@ -10,7 +10,7 @@ import path from "path";
 const root = path.resolve(__dirname, "..");
 
 export default defineConfig({
-  testDir: path.resolve(root, "e2e-electron"),
+  testDir: path.resolve(root, "tests", "e2e-electron"),
   timeout: 90_000,
   fullyParallel: false,
   workers: 1,

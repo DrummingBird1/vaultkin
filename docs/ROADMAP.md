@@ -10,7 +10,7 @@ change of plan. Last update: 2026-11-24.
   Published 2026-11-24.
 - **Repo:** public, GPL-3.0-only. CI is green on all three operating systems
   and all three browser engines.
-- Everything shipped so far is listed in [CHANGELOG.md](CHANGELOG.md).
+- Everything shipped so far is listed in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Done (milestones M0–M6)
 

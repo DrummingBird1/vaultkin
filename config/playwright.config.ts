@@ -11,8 +11,8 @@ const BASE_URL = process.env.BASE_URL ?? "http://localhost:5173";
 const root = path.resolve(__dirname, "..");
 
 export default defineConfig({
-  globalSetup: "../e2e/global-setup.ts",
-  testDir: path.resolve(root, "e2e"),
+  globalSetup: "../tests/e2e/global-setup.ts",
+  testDir: path.resolve(root, "tests", "e2e"),
   timeout: 60_000, // crypto ops can be slow; allow 60s per test
   expect: { timeout: 5_000 },
   fullyParallel: false, // tests share IndexedDB; serialize for safety

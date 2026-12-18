@@ -32,15 +32,13 @@ pnpm dev                  # Vite at http://localhost:5173
 pnpm electron:dev         # Electron + Vite (HMR)
 ```
 
-Or just double-click [`launch.bat`](launch.bat) (Windows). See [LAUNCH.md](LAUNCH.md) for cross-platform launchers and shortcut creation.
+Or just double-click [`scripts/launch.bat`](scripts/launch.bat) (Windows). See [docs/LAUNCH.md](docs/LAUNCH.md) for cross-platform launchers and shortcut creation.
 
 ## Repo layout
 
 ```
 securevault/
-├── launch.{bat,ps1,sh}                       # one-click launchers
-├── LAUNCH.md                                 # launcher usage / shortcut tips
-├── index.html
+├── index.html                                # Vite entry (Vite's root is the repo root)
 ├── package.json
 ├── electron-builder.ts                       # electron-builder config (must live at root — its own config discovery requires this)
 ├── pnpm-workspace.yaml                       # allowBuilds allowlist; packages: ["."] so Changesets sees a versionable package
@@ -58,9 +56,11 @@ securevault/
 │   ├── electron/                             # main process, preload, updater
 │   └── styles/globals.css                    # sv-* design-system layer
 ├── extension/                                # MV3 browser extension (background/content/popup)
+├── scripts/                                  # build/packaging scripts + launch.{bat,ps1,sh} one-click launchers
 ├── tests/{setup.ts,integration/}             # Vitest polyfills + integration suite
-├── e2e/                                      # Playwright
+├── tests/{e2e,e2e-electron}/                 # Playwright (browser, Electron)
 ├── docs/{USER_GUIDE,TROUBLESHOOTING,README.security}.md   # user docs (+ .he.md Hebrew copies) + security doc
+├── docs/{LAUNCH,PRIVACY,SECURITY,ROADMAP,CODE_SIGNING_POLICY}.md   # every other document
 ├── docs/adr/                                 # architecture decision records
 └── .github/workflows/{ci,scheduled-audit}.yml
 ```
@@ -97,12 +97,12 @@ Load-bearing for the zero-knowledge model. Breaking them is a security regressio
 - **Vitest** (`config/vitest.config.ts`) with jsdom; polyfills in [tests/setup.ts](tests/setup.ts).
 - Unit tests are co-located next to the source they cover (`src/core/**/*.test.ts`, `src/store/**/*.test.ts`); `*.property.test.ts` / `*.fuzz.test.ts` use `fast-check` (password generator, vault serializer's malformed-payload handling).
 - Integration tests in [tests/integration/](tests/integration/) exercise real WebCrypto end-to-end (no crypto mocks anywhere in this repo).
-- **Playwright** E2E (`config/playwright.config.ts`) in [e2e/](e2e/), serial (`fullyParallel: false`) because tests share IndexedDB.
+- **Playwright** E2E (`config/playwright.config.ts`) in [tests/e2e/](tests/e2e/) and [tests/e2e-electron/](tests/e2e-electron/), serial (`fullyParallel: false`) because tests share IndexedDB.
 - Coverage thresholds 80/80/75/80 enforced in CI.
 
 ## Docs
 
-- [LAUNCH.md](LAUNCH.md) — launcher usage and how to make a Start-menu / dock shortcut.
+- [docs/LAUNCH.md](docs/LAUNCH.md) — launcher usage and how to make a Start-menu / dock shortcut.
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — comprehensive end-user guide (Hebrew: `USER_GUIDE.he.md`).
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) — known issues + recovery paths (Hebrew: `TROUBLESHOOTING.he.md`).
 - [docs/CLI.md](docs/CLI.md) — the `sv` command line tool.
@@ -115,7 +115,7 @@ Load-bearing for the zero-knowledge model. Breaking them is a security regressio
 - **i18n (en/he).** Every user-visible string in `src/` goes through `t()` / `i18n.t()` with keys in `src/i18n/locales/{en,he}.json`; `src/i18n/locales.test.ts` enforces identical key sets and matching `{{placeholders}}`. `<html lang dir>` follows the language (Hebrew → rtl), so layout must use logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start`), not `ml-/mr-/left-/right-`. Tests run in English. Not translated on purpose: brand name, crypto/protocol identifiers, example placeholders (`user@example.com`, `MM/YY`, PEM headers), keyboard hints, log/`console` text, error class names, the `sv` CLI, the Electron main process and the `extension/`.
 - **Packaged renderer is served from `app://securevault`** (`src/electron/app-protocol.ts`), not file:// (the GrantFileProtocolExtraPrivileges fuse blocks file:// in the asar). IndexedDB origin is therefore `app://securevault` in packaged builds and `http://localhost:5173` in dev.
 - **Native-messaging host is a standalone binary** in packaged builds (`scripts/build-bridge-host.mjs`, a Node single executable, shipped in `resources/bridge-host`), so the RunAsNode fuse is off. Dev still registers a wrapper that runs `bridge-host.js` with Electron in Node mode. On macOS it is a universal binary (official Node x64 + arm64, checksum-verified, merged with `lipo`); the macOS release job checks that it starts, see [docs/RELEASE.md](docs/RELEASE.md).
-- **No remote favicons** (`EntryFavicon` is letters only): loading them leaked the vault's site list to a third party. See [PRIVACY.md](PRIVACY.md).
+- **No remote favicons** (`EntryFavicon` is letters only): loading them leaked the vault's site list to a third party. See [docs/PRIVACY.md](docs/PRIVACY.md).
 - **Extension store packages**: `pnpm build:extension:release` strips dev hosts; icons are generated by `scripts/generate-icons.cjs` (final branding is an owner decision).
 - **QR backup** uses `qrcode-generator` (full spec) in `VaultBackupQR.modal.tsx`; the old hand-rolled `src/lib/qrcode.ts` was removed. Still verify with a real scanner.
 - **WebDAV pull never overwrites blindly**: pull → `RemoteUnlockModal` (remote master password) → `ConflictResolutionModal` (merge / keep local / keep remote) → autosave re-encrypts under the current session keys.

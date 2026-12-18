@@ -41,7 +41,7 @@ then run `release/win-unpacked/Vaultkin.exe` and check:
 ## Release blockers (open)
 
 - **Code signing.** Decided: builds ship unsigned (see
-  [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md)).
+  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)).
 - **macOS.** The universal extension host starts on the macOS CI runner (release
   job). Pairing with a browser on a Mac has not been tested.
 - **External security audit** before 1.0 (see `docs/THREAT_MODEL.md`).
