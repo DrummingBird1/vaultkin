@@ -7,7 +7,7 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "build", "extension");
+const DIST = path.resolve(__dirname, "..", "..", "build", "extension");
 const ORIGIN = "https://popup.test";
 const TYPES: Record<string, string> = {
   ".html": "text/html",

@@ -7,7 +7,7 @@ opening a public issue.
 ## Reporting a vulnerability
 
 **Preferred: GitHub Private Vulnerability Reporting.** Use this repository's
-[Security tab → "Report a vulnerability"](../../security/advisories/new) to
+[Security tab → "Report a vulnerability"](../../../security/advisories/new) to
 open a private advisory. The maintainers get notified immediately, and
 nothing is publicly visible until a fix ships and the advisory is disclosed.
 (If that link 404s, private reporting hasn't been enabled on this repo yet —
@@ -25,7 +25,7 @@ X might be a problem" without specifics, or for already-disclosed/fixed CVEs.
 - The crypto core: `src/core/vault/{engine,serializer}.ts`, `src/core/totp/`,
   `src/core/password/`.
 - Key derivation, encryption, and MAC verification (see
-  [docs/README.security.md](docs/README.security.md) for the current design).
+  [docs/README.security.md](README.security.md) for the current design).
 - Auth/unlock flow: master password handling, duress password, unlock
   throttling.
 - The Electron main process and preload script (sandbox escapes, IPC

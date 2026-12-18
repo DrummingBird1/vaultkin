@@ -42,7 +42,7 @@ Vaultkin ממלא את פרטי הכניסה והקודים החד־פעמיים
 🌐 קישורים
 • עמוד Vaultkin: https://solvaris-website.pages.dev/he/projects/vaultkin/
 • Solvaris: https://solvaris-website.pages.dev/he/
-• מדיניות פרטיות: https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
+• מדיניות פרטיות: https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md
 • תמיכה ודיווח על תקלות: https://github.com/solvaris-studio/vaultkin/issues
 • קוד המקור: https://github.com/solvaris-studio/vaultkin
 

@@ -22,17 +22,17 @@ Markdown. `pnpm check:store` checks that every locale has a file with all links.
 
 **Form fields** (the same in every language):
 
-| Field              | Chrome                                                             | Edge | Firefox (AMO)       |
-| ------------------ | ------------------------------------------------------------------ | ---- | ------------------- |
-| Website / Homepage | https://solvaris-website.pages.dev/projects/vaultkin/              | same | same                |
-| Support            | https://github.com/solvaris-studio/vaultkin/issues                 | same | same (Support site) |
-| Privacy policy     | https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md | same | same                |
+| Field              | Chrome                                                                  | Edge | Firefox (AMO)       |
+| ------------------ | ----------------------------------------------------------------------- | ---- | ------------------- |
+| Website / Homepage | https://solvaris-website.pages.dev/projects/vaultkin/                   | same | same                |
+| Support            | https://github.com/solvaris-studio/vaultkin/issues                      | same | same (Support site) |
+| Privacy policy     | https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md | same | same                |
 
 **Graphics:**
 
 - Icon 128×128: `extension/icons/icon-128.png`
 - Screenshots 1280×800, English and Hebrew: `store-assets/screenshots/`
-  (made from dummy data by `e2e/10-store-pictures.spec.ts`).
+  (made from dummy data by `tests/e2e/10-store-pictures.spec.ts`).
 - Small promo tile 440×280 (optional, not made yet).
 
 ## Privacy practices
@@ -65,7 +65,7 @@ Certify all three: not sold to third parties, not used for unrelated
 purposes, not used for creditworthiness or lending.
 
 **Privacy policy URL:**
-https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
+https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md
 
 ## Distribution
 

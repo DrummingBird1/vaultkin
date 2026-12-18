@@ -7,9 +7,9 @@
  */
 import { test, expect } from "@playwright/test";
 import path from "path";
-import { createPasskey, signAssertion, b64u } from "../src/core/passkey/authenticator";
+import { createPasskey, signAssertion, b64u } from "../../src/core/passkey/authenticator";
 
-const SHIM = path.resolve(__dirname, "..", "build", "extension", "src", "webauthn-inject.js");
+const SHIM = path.resolve(__dirname, "..", "..", "build", "extension", "src", "webauthn-inject.js");
 const ORIGIN = "https://login.example.com";
 
 // Playwright's Linux WebKit build ships without WebAuthn (no

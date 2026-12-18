@@ -1,6 +1,6 @@
 @echo off
 title Vaultkin DEBUG
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo === Vaultkin diagnostics ===
 echo.

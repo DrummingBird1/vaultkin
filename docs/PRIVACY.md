@@ -68,4 +68,4 @@ Nothing else is requested:
 
 ## Changes
 
-Changes to this policy are listed in [CHANGELOG.md](CHANGELOG.md).
+Changes to this policy are listed in [CHANGELOG.md](../CHANGELOG.md).

@@ -73,8 +73,7 @@ securevault/
 │   ├── src/{background,content}.{js,css}
 │   ├── popup/{popup.html,popup.css,popup.js}
 │   └── icons/icon-{16,32,48,128}.png
-├── e2e/01-vault-lifecycle.spec.ts   # Playwright
-├── tests/                          # Vitest integration tests + setup
+├── tests/                          # Vitest integration + setup, Playwright in tests/e2e and tests/e2e-electron
 ├── config/                         # vite/vitest/playwright/tailwind/tsconfig/lighthouse configs
 └── package.json
 ```
@@ -115,7 +114,7 @@ pnpm run test:e2e:headed          # with visible browser
 
 ## Code signing policy
 
-Release builds are not code-signed yet. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for how releases are built, signed and verified.
+Release builds are not code-signed yet. See [docs/CODE_SIGNING_POLICY.md](docs/CODE_SIGNING_POLICY.md) for how releases are built, signed and verified.
 
 ## Browser Extension
 
@@ -123,7 +122,7 @@ See [`extension/README.md`](./extension/README.md) for development install (Chro
 
 ## Privacy
 
-No accounts, no telemetry, no servers of our own. See [PRIVACY.md](PRIVACY.md) for every network request the app makes.
+No accounts, no telemetry, no servers of our own. See [docs/PRIVACY.md](docs/PRIVACY.md) for every network request the app makes.
 
 ## License
 

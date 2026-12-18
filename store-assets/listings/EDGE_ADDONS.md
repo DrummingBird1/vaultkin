@@ -9,7 +9,7 @@ Upload `dist/edge/Vaultkin-extension-edge-<version>.zip` (built by
 
 **Description:** `store-assets/description/<locale>.txt`, the same text as Chrome.
 
-**Privacy policy:** https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
+**Privacy policy:** https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md
 **Website:** https://solvaris-website.pages.dev/projects/vaultkin/ (Hebrew listing: https://solvaris-website.pages.dev/he/projects/vaultkin/)
 **Support:** https://github.com/solvaris-studio/vaultkin/issues
 

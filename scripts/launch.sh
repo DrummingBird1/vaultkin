@@ -7,7 +7,7 @@
 #   ./launch.sh --build          # Production build, then launch the result
 
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 color() { printf "\033[%sm%s\033[0m\n" "$1" "$2"; }
 info()  { color "1;36" "[INFO]  $1"; }

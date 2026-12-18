@@ -9,7 +9,7 @@ const locales = readdirSync(join(root, "extension/_locales"));
 const dir = join(root, "store-assets/description");
 const site = "https://solvaris-website.pages.dev/";
 const common = [
-  "https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md",
+  "https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md",
   "https://github.com/solvaris-studio/vaultkin/issues",
   "https://ko-fi.com/solvaris1",
   "https://buymeacoffee.com/solvaris",

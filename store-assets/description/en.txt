@@ -42,7 +42,7 @@ Beta. Not externally audited. Requires the free Vaultkin desktop app (Windows, m
 🌐 Links
 • Vaultkin page: https://solvaris-website.pages.dev/projects/vaultkin/
 • Solvaris: https://solvaris-website.pages.dev/
-• Privacy policy: https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
+• Privacy policy: https://github.com/solvaris-studio/vaultkin/blob/master/docs/PRIVACY.md
 • Support and bug reports: https://github.com/solvaris-studio/vaultkin/issues
 • Source code: https://github.com/solvaris-studio/vaultkin
 
