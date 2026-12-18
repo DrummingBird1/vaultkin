@@ -1,4 +1,4 @@
-// Checks the store descriptions in docs/store/description/<locale>.txt:
+// Checks the store descriptions in store-assets/description/<locale>.txt:
 // one file per extension locale, every required link, no Markdown (Chrome and
 // Edge show plain text), within the store length limits.
 import { readdirSync, readFileSync, existsSync } from "node:fs";
@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const locales = readdirSync(join(root, "extension/_locales"));
-const dir = join(root, "docs/store/description");
+const dir = join(root, "store-assets/description");
 const site = "https://solvaris-website.pages.dev/";
 const common = [
   "https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md",

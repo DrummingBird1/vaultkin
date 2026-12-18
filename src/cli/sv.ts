@@ -145,7 +145,7 @@ export async function main(argv: string[]): Promise<number> {
   return 0;
 }
 
-// Run when executed directly (bundled to dist/cli/sv.cjs).
+// Run when executed directly (bundled to build/cli/sv.cjs).
 if (require.main === module) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),

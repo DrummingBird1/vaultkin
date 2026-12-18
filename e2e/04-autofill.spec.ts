@@ -1,5 +1,5 @@
 /**
- * The extension content script (built dist/extension/src/content.js) in real
+ * The extension content script (built build/extension/src/content.js) in real
  * Chromium pages, with chrome.* stubbed to play the background worker.
  * The overlay is a CLOSED shadow root, so the test drives it like a user:
  * keyboard (Alt+↓, Enter) and real mouse clicks at positions found through the
@@ -8,7 +8,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "path";
 
-const CONTENT = path.resolve(__dirname, "..", "dist", "extension", "src", "content.js");
+const CONTENT = path.resolve(__dirname, "..", "build", "extension", "src", "content.js");
 const SITE = "https://github.com";
 
 // The overlay is reached through the DevTools protocol (closed shadow root),

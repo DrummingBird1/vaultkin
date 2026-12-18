@@ -85,11 +85,11 @@ export default defineConfig(async () => ({
       },
     }),
     // Opt-in bundle size report: `BUILD_ANALYZE=true pnpm run build` (or
-    // `pnpm run build:analyze`) writes dist/renderer/stats.html instead of
+    // `pnpm run build:analyze`) writes build/renderer/stats.html instead of
     // adding the visualizer's overhead to every normal build.
     process.env.BUILD_ANALYZE === "true" &&
       (await import("rollup-plugin-visualizer")).visualizer({
-        filename: path.resolve(__dirname, "../dist/renderer/stats.html"),
+        filename: path.resolve(__dirname, "../build/renderer/stats.html"),
         gzipSize: true,
         brotliSize: true,
       }),
@@ -109,7 +109,7 @@ export default defineConfig(async () => ({
     strictPort: true,
   },
   build: {
-    outDir: "dist/renderer",
+    outDir: "build/renderer",
     // "hidden": .map files are still emitted (useful for manually
     // symbolicating a minified stack trace a user pastes in) but the bundle
     // carries no `//# sourceMappingURL` comment, so browser devtools don't

@@ -1,13 +1,13 @@
 # Firefox Add-ons (AMO) listing
 
-Upload `release/extension/Vaultkin-extension-firefox-<version>.zip` (built by
+Upload `dist/firefox/Vaultkin-extension-firefox-<version>.zip` (built by
 `pnpm package:extension`). Desktop only; do not mark Android.
 
 **Name:** Vaultkin
 **Summary:** Autofill logins and one-time codes from your Vaultkin desktop app.
 **Categories:** Privacy & Security
 **License:** GPL-3.0
-**Description:** `docs/store/description/<locale>.txt`, the same text as Chrome.
+**Description:** `store-assets/description/<locale>.txt`, the same text as Chrome.
 AMO shows it as plain text with line breaks and links; it already says that
 Firefox fills from the toolbar window.
 **Homepage, support, privacy:** as in the table in CHROME_WEB_STORE.md.
@@ -29,7 +29,7 @@ archive of the tagged commit (`git archive --format=zip <tag>`) with these steps
    byte-identical only with the same zlib.
 2. `pnpm install --frozen-lockfile`
 3. `pnpm package:extension`
-4. The result is `release/extension/Vaultkin-extension-firefox-<version>.zip`;
+4. The result is `dist/firefox/Vaultkin-extension-firefox-<version>.zip`;
    `SHA256SUMS-<version>.txt` next to it has its checksum. The zip is
    reproducible: same files, order and dates on every build.
 

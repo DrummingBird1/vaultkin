@@ -1,13 +1,13 @@
 # Microsoft Edge Add-ons listing
 
-Upload `release/extension/Vaultkin-extension-edge-<version>.zip` (built by
+Upload `dist/edge/Vaultkin-extension-edge-<version>.zip` (built by
 `pnpm package:extension`) in Partner Center. The package is the Chrome build.
 
 **Name:** Vaultkin
 **Category:** Productivity
 **Short description:** Autofill logins and one-time codes from your Vaultkin desktop app.
 
-**Description:** `docs/store/description/<locale>.txt`, the same text as Chrome.
+**Description:** `store-assets/description/<locale>.txt`, the same text as Chrome.
 
 **Privacy policy:** https://github.com/solvaris-studio/vaultkin/blob/master/PRIVACY.md
 **Website:** https://solvaris-website.pages.dev/projects/vaultkin/ (Hebrew listing: https://solvaris-website.pages.dev/he/projects/vaultkin/)

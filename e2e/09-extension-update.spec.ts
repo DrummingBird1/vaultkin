@@ -1,5 +1,5 @@
 /**
- * The built extension (dist/extension) loaded in real Chromium. A first
+ * The built extension (build/extension) loaded in real Chromium. A first
  * install opens the welcome page only. Chromium can't update an extension
  * loaded from the command line, so the update itself is covered by
  * extension/src/background.install.test.ts; here the worker records an update
@@ -9,7 +9,7 @@ import { test, expect, chromium, type BrowserContext, type Page } from "@playwri
 import fs from "fs";
 import path from "path";
 
-const DIST = path.resolve(__dirname, "..", "dist", "extension");
+const DIST = path.resolve(__dirname, "..", "build", "extension");
 const CURRENT = JSON.parse(fs.readFileSync(path.join(DIST, "manifest.json"), "utf8")).version;
 const LINKS = [
   "https://solvaris-website.pages.dev/projects/vaultkin/",

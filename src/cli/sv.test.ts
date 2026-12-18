@@ -15,7 +15,7 @@ import { findEntry, inject, readField, CliError } from "./commands";
 import { CURRENT_SCHEMA_VERSION } from "../core/vault/migrations";
 
 const ROOT = path.resolve(__dirname, "../..");
-const BIN = path.join(ROOT, "dist/cli/sv.cjs");
+const BIN = path.join(ROOT, "build/cli/sv.cjs");
 const MASTER = "cli-master-pw-Horse-42!";
 
 const e = (over: Partial<VaultEntry>): VaultEntry => ({

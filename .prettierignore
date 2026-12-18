@@ -1,3 +1,4 @@
+build/
 dist/
 release/
 coverage/
@@ -6,7 +7,6 @@ playwright-report/
 node_modules/
 pnpm-lock.yaml
 extension/icons/
-build/
 docs/
 CHANGELOG.md
 *.svg
