@@ -2,7 +2,7 @@
 /**
  * @file scripts/package-extension.mjs
  * Builds the store packages of the browser extension from build/ into dist/<browser>/:
- * one zip each for Chrome, Edge and Firefox, plus dist/SHA256SUMS. The zips are reproducible:
+ * one zip each for Chrome, Edge and Firefox, plus dist/<browser>/SHA256SUMS-<browser>-<version>.txt next to each zip. The zips are reproducible:
  * sorted file order, a fixed date, no source maps.
  *
  * The checks run on the final packages, not on the source manifest: exact
@@ -198,12 +198,14 @@ for (const [target, entries] of built) {
   const data = zip(entries);
   writeFileSync(file, data);
   const sha = createHash("sha256").update(data).digest("hex");
+  const line = `${sha}  ${path.basename(file)}`;
   sums.push(`${sha}  ${target}/${path.basename(file)}`);
+  // The checksum sits next to its package, so dist/ holds only browser folders.
+  const sumsFile = path.join(outDir, target, `SHA256SUMS-${target}-${version}.txt`);
+  moveAside(sumsFile);
+  writeFileSync(sumsFile, line + "\n");
   console.log(
     `${target}: ${path.relative(root, file)} (${entries.length} files, ${data.length} bytes)`,
   );
 }
-const sumsFile = path.join(outDir, `SHA256SUMS-${version}.txt`);
-moveAside(sumsFile);
-writeFileSync(sumsFile, sums.join("\n") + "\n");
 console.log(sums.join("\n"));

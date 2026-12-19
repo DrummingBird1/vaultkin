@@ -254,8 +254,36 @@ test("store pictures", async ({ page, context }) => {
         <p style="width:440px;margin:0">${caption[lang]}</p>
         <img src="data:image/png;base64,${png}" style="width:340px;border-radius:14px;box-shadow:0 20px 60px #0008">
       </body></html>`);
-      await frame.screenshot({ path: path.join(dir!, `${lang}-${name}.png`) });
+      fs.mkdirSync(path.join(dir!, lang), { recursive: true });
+      await frame.screenshot({ path: path.join(dir!, lang, `${name}.png`) });
       await frame.close();
       await p.close();
     }
+  // Promo tile (440×280) and marquee (1400×560): a real capture of the popup.
+  const promo: Record<string, { tag: string; line: string }> = {
+    en: { tag: "Your logins, filled from your own vault", line: "Zero-knowledge password manager" },
+    he: { tag: "הכניסות שלך, ממולאות מהכספת שלך", line: "מנהל סיסמאות בלי גישה לנתונים שלך" },
+  };
+  for (const lang of ["en", "he"]) {
+    const p = await context.newPage({ deviceScaleFactor: 2 } as never);
+    await p.emulateMedia({ colorScheme: "light" });
+    await open(p, { matches: [github, other], lang });
+    await p.waitForTimeout(150);
+    const png = (await p.screenshot({ fullPage: true })).toString("base64");
+    await p.close();
+    const sizes: Array<[string, number, number, number]> = [
+      ["promo-tile-440x280", 440, 280, 20],
+      ["marquee-1400x560", 1400, 560, 60],
+    ];
+    for (const [name, w, h, font] of sizes) {
+      const frame = await context.newPage();
+      await frame.setViewportSize({ width: w, height: h });
+      await frame.setContent(`<html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}"><body style="margin:0;width:${w}px;height:${h}px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:${Math.round(w / 20)}px;background:linear-gradient(135deg,#1d1f5c,#4a4dd8);font:600 ${font}px/1.2 system-ui,sans-serif;color:#fff">
+        <div style="max-width:${Math.round(w * 0.5)}px"><div style="font-size:${Math.round(font * 1.3)}px;font-weight:800">Vaultkin</div><p style="margin:.4em 0 0">${promo[lang].tag}</p><p style="margin:.4em 0 0;font-weight:400;font-size:${Math.round(font * 0.6)}px;opacity:.85">${promo[lang].line}</p></div>
+        <img src="data:image/png;base64,${png}" style="height:${Math.round(h * 0.88)}px;border-radius:${Math.round(h / 40)}px;box-shadow:0 10px 40px #0008">
+      </body></html>`);
+      await frame.screenshot({ path: path.join(dir!, lang, `${name}.png`) });
+      await frame.close();
+    }
+  }
 });
