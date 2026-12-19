@@ -30,7 +30,7 @@ archive of the tagged commit (`git archive --format=zip <tag>`) with these steps
 2. `pnpm install --frozen-lockfile`
 3. `pnpm package:extension`
 4. The result is `dist/firefox/Vaultkin-extension-firefox-<version>.zip`;
-   `SHA256SUMS-<version>.txt` next to it has its checksum. The zip is
+   `SHA256SUMS-firefox-<version>.txt` next to it has its checksum. The zip is
    reproducible: same files, order and dates on every build.
 
 ## Notes for the reviewer

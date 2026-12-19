@@ -52,7 +52,7 @@ then run `release/win-unpacked/Vaultkin.exe` and check:
 - **Name and brand.** Check that "Vaultkin" can be used: trademarks, store
   listings, domain. The logo is `store-assets/logo/logo.svg` (a vault door with a V);
   `node scripts/generate-icons.cjs` renders every PNG from it. Store
-  screenshots are still to do.
+  pictures are in `store-assets/screenshots/<locale>/`.
 - **Store accounts.** Set up the Web Store, Edge Add-ons and AMO developer
   accounts.
 - **Web build host.** If the PWA will be hosted, decide where. The production

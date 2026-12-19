@@ -31,9 +31,9 @@ Markdown. `pnpm check:store` checks that every locale has a file with all links.
 **Graphics:**
 
 - Icon 128×128: `extension/icons/icon-128.png`
-- Screenshots 1280×800, English and Hebrew: `store-assets/screenshots/`
-  (made from dummy data by `tests/e2e/10-store-pictures.spec.ts`).
-- Small promo tile 440×280 (optional, not made yet).
+- Screenshots 1280×800, English and Hebrew: `store-assets/screenshots/<locale>/1-4`
+- Small promo tile 440×280 and marquee 1400×560 per locale: `store-assets/screenshots/<locale>/promo-tile-440x280.png`, `marquee-1400x560.png`
+  (made from dummy data by the "store pictures" test in `tests/e2e/05-extension-popup.spec.ts`, run with `SV_STORE_SHOTS=<folder>`).
 
 ## Privacy practices
 
